@@ -1,0 +1,112 @@
+/* IA174 Atlas on top of the Graph Atlas theme (custom.css): the course's own boxes, exam tags, details,
+   the reading aids, and the variables the widgets were written against (Starlight's names, kept so the
+   widget CSS carries over unchanged: white = text, black = page). */
+
+:root {
+  --sl-color-accent-low: #e3e9f0;
+  --sl-color-accent: #2f5d8a;
+  --sl-color-accent-high: #24405f;
+  --sl-color-white: #1d1f23;
+  --sl-color-gray-1: #2a2d33;
+  --sl-color-gray-2: #4a4f57;
+  --sl-color-gray-3: #62666e;
+  --sl-color-gray-4: #9a9da3;
+  --sl-color-gray-5: #d9d5cc;
+  --sl-color-gray-6: #e6e2da;
+  --sl-color-black: #fdfcfa;
+  --sl-color-hairline: #e6e2da;
+  --sl-font: var(--vp-font-family-base);
+  --sl-font-mono: var(--vp-font-family-mono);
+  --atlas-serif: var(--ga-font-text);
+  --atlas-panel: #f6f4f0;
+
+  --box-blue: #2f5d8a;  --box-blue-bg: #eef2f7;  --box-blue-head: #e3e9f0;  --box-blue-ink: #24405f;
+  --box-red: #c62f26;   --box-red-bg: #fdf1ef;   --box-red-head: #fbe3df;   --box-red-ink: #a8231c;
+  --box-green: #2e8b4a; --box-green-bg: #eef7f0; --box-green-head: #dfefe3; --box-green-ink: #1f6b37;
+  --box-amber: #cf9a00; --box-amber-bg: #fdf7e1; --box-amber-head: #f9edc2; --box-amber-ink: #7a5a00;
+  --box-gray: #6b6f76;  --box-gray-bg: #f5f3ef;  --box-gray-head: #ece9e3;  --box-gray-ink: #3d4148;
+  /* widgets mark warnings and attack results with the "pen" colour */
+  --atlas-pen: var(--box-red-ink);
+  --atlas-pen-soft: var(--box-red-bg);
+}
+.dark {
+  --sl-color-accent-low: #1d2a38;
+  --sl-color-accent: #8cb8e4;
+  --sl-color-accent-high: #cfe1f3;
+  --sl-color-white: #e6e4df;
+  --sl-color-gray-1: #d4d2cc;
+  --sl-color-gray-2: #a9adb5;
+  --sl-color-gray-3: #8a8e96;
+  --sl-color-gray-4: #5d6168;
+  --sl-color-gray-5: #3a3e45;
+  --sl-color-gray-6: #2c3037;
+  --sl-color-black: #15171b;
+  --sl-color-hairline: #2c3037;
+  --atlas-panel: #1b1e23;
+
+  --box-blue: #8cb8e4;  --box-blue-bg: rgb(140 184 228 / 0.07); --box-blue-head: rgb(140 184 228 / 0.13); --box-blue-ink: #a9cbee;
+  --box-red: #e0675f;   --box-red-bg: rgb(224 103 95 / 0.07);   --box-red-head: rgb(224 103 95 / 0.14);   --box-red-ink: #f0928b;
+  --box-green: #5fb37a; --box-green-bg: rgb(95 179 122 / 0.07); --box-green-head: rgb(95 179 122 / 0.14); --box-green-ink: #8fd0a3;
+  --box-amber: #d9a92a; --box-amber-bg: rgb(217 169 42 / 0.07); --box-amber-head: rgb(217 169 42 / 0.14); --box-amber-ink: #e8c35e;
+  --box-gray: #8a8e96;  --box-gray-bg: rgb(138 142 150 / 0.07); --box-gray-head: rgb(138 142 150 / 0.13); --box-gray-ink: #c3c6cc;
+}
+
+/* ---------- the course's two boxes (markdown.ts): what the lecture added, and what the exam expects ---------- */
+.vp-doc .ga-lecture {
+  --k: var(--ga-idea); --k-bg: var(--ga-idea-bg); --k-rule: var(--ga-idea-rule);
+  --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h16v11H9l-5 4z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.vp-doc .ga-exam {
+  --k: var(--ga-alg); --k-bg: var(--ga-alg-bg); --k-rule: var(--ga-alg-rule);
+  --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* ---------- exam weight of a section, on the line after its heading ---------- */
+.vp-doc .exam-tag {
+  display: inline-block; margin: 0; padding: 0.05em 0.55em;
+  font: 600 0.75rem/1.5 var(--vp-font-family-base);
+  border: 1px solid; border-radius: var(--ga-radius-sm); vertical-align: middle;
+}
+.vp-doc p:has(> .exam-tag:only-child) { margin: -0.4em 0 0.8em; }
+.vp-doc .exam-tag.must { color: var(--box-red-ink); background: var(--box-red-bg); border-color: color-mix(in srgb, var(--box-red) 40%, transparent); }
+.vp-doc .exam-tag.idea { color: var(--box-blue-ink); background: var(--box-blue-bg); border-color: color-mix(in srgb, var(--box-blue) 40%, transparent); }
+.vp-doc .exam-tag.skip { color: var(--vp-c-text-2); border-style: dashed; border-color: var(--vp-c-text-3); }
+
+/* ---------- self-check answers and worksheet solutions ---------- */
+.vp-doc details:not([class]) {
+  margin: 1em 0; padding: 0.55rem 1.1rem; max-width: var(--ga-measure);
+  border: 1px solid var(--vp-c-divider); border-radius: var(--ga-radius);
+}
+.vp-doc details:not([class]) > summary { cursor: pointer; font: 500 var(--ga-text-lg)/1.5 var(--vp-font-family-base); color: var(--vp-c-brand-1); }
+.vp-doc details:not([class])[open] > summary { margin-bottom: 0.6rem; }
+.vp-doc details:not([class]) > :last-child { margin-bottom: 0.2rem; }
+
+/* ---------- math (markdown.ts, math-nowrap.mjs): breaks only after relations, punctuation stays with its formula ---------- */
+.math-nowrap { white-space: nowrap; }
+.math-punct { font-family: var(--ga-font-text); font-size: calc(1em / 1.04); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* wide tables scroll on their own; relative keeps the screen-reader copies inside the scroll area */
+.vp-doc table { position: relative; }
+
+/* ---------- reading aids (theme/*.vue) ---------- */
+.atlas-btn {
+  font: 500 var(--ga-text-sm)/1.4 var(--vp-font-family-base); color: var(--vp-c-text-1);
+  background: transparent; border: 1px solid var(--vp-c-divider); border-radius: var(--ga-radius-sm);
+  padding: 0.3em 0.8em; cursor: pointer;
+}
+.atlas-btn:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.atlas-btn:focus-visible { outline: var(--ga-focus); outline-offset: 2px; }
+.atlas-btn[aria-pressed='true'] { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+[data-atlas-collapsed] { display: none !important; }
+
+.VPSidebar a[data-studied] .text::after, .atlas-home a[data-studied]::after { content: ' ✓'; color: var(--box-green-ink); font-weight: 600; }
+
+@media print {
+  .atlas-btn, .atlas-filter, .atlas-reading, .atlas-top { display: none !important; }
+  [data-atlas-collapsed] { display: revert !important; }
+}
+
+/* widgets (theme/widgets/*.vue) carry vp-raw, which turns off VitePress's prose styles inside them; undo the Graph Atlas
+   prose rules too: the reading measure and the highlighter band on bold text */
+.vp-doc .vp-raw :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: none; }
+.vp-doc .vp-raw :is(strong, b) { background-image: none; }

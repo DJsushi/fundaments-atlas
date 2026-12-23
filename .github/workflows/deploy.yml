@@ -24,11 +24,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --test src/lib/*.test.ts
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .vitepress/dist
 
   deploy:
     needs: build

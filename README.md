@@ -24,7 +24,13 @@ Every topic of the course, what the exam expects from it, and what the teacher e
   - *Game stepper*: walk through the attack games (semantic security, CPA, existential forgery and more) one message at a time.
   - *Modes playground*: encrypt with ECB, CBC and CTR on a toy block cipher, flip bits and watch how errors spread, and see why reusing a nonce leaks $c \oplus c' = m \oplus m'$.
   - *Public-key calculator*: toy RSA, Diffie–Hellman and elliptic-curve arithmetic with every step shown.
-- Full-text search, light and dark themes, and a layout that works from phones up.
+  - *One-time pad lab*: exact ciphertext distributions under good and bad keys, and a two-time pad you break by dragging a guessed word.
+  - *Advantage lab*: play the PRG game thousands of times and watch the win rate settle on the advantage.
+  - *Feistel viewer*: a toy Feistel cipher round by round, encryption and decryption, and a flipped bit spreading.
+  - *Birthday bound* and *length extension*: collision odds for real hash sizes, and the attack on `h(k‖m)` on a toy Merkle–Damgård hash.
+  - *Power wheel* and *curve explorer*: orders and generators in ℤₙ*, and point addition on elliptic curves over the reals and over 𝔽ₚ.
+- *Mark as studied* with ticks in the sidebar and progress on the landing page, a *Must-know first* filter that folds the sections you need not memorize, reveal-all for self-checks, a *Continue* link on the landing page to the page you last read, `[` `]` keys for the previous and next page, and `?` for the list of keys.
+- Pages switch without reloading, full-text search, light and dark themes, and a layout that works from phones up.
 
 ![A topic page with the green From the lecture box](.github/assets/topic.png)
 
@@ -33,33 +39,42 @@ Every topic of the course, what the exam expects from it, and what the teacher e
 This is an **unofficial** set of student notes. It is not written or endorsed by the teacher or by the faculty. The pages were written from the course slides, worksheets and lecture recordings, then checked against them, but mistakes are possible. Where the official materials or the teacher say otherwise, they win. The course materials themselves (slides, worksheets, recordings) belong to their authors and are not part of this repository.
 
 ## Running it locally
+## Read this first
 
-Requires Node.js 22.23 or newer (Astro 7).
+This is an **unofficial** set of student notes. It is not written or endorsed by the teacher or by the faculty. The pages were written from the course slides, worksheets and lecture recordings, then checked against them, but mistakes are possible. Where the official materials or the teacher say otherwise, they win. The course materials themselves (slides, worksheets, recordings) belong to their authors and are not part of this repository.
+
+## Running it locally
+
+Requires Node.js 22 or newer.
 
 ```sh
 npm ci
-npm run dev        # http://localhost:4321
-npm run build      # static site in dist/
-node --test src/lib/*.test.ts
+npm run dev        # http://localhost:5173
+npm run build      # static site in .vitepress/dist/
+npm test
 ```
 
 ## How it is built
 
-- [Astro](https://astro.build) with [Starlight](https://starlight.astro.build) for the docs layout, navigation and [Pagefind](https://pagefind.app) search.
-- Math in MDX via `remark-math` and KaTeX, rendered at build time.
-- Widgets are [Preact](https://preactjs.com) islands; their logic (toy ciphers, games, number theory) lives in `src/lib/` with unit tests.
-- Typography: Source Serif 4, Inter and IBM Plex Mono.
+Built the same way as [Graph Atlas](https://graphs.gaens.dev):
+
+- [VitePress](https://vitepress.dev) and Vue 3. Pages switch without reloading, and search runs locally in the browser.
+- Math is rendered with KaTeX at build time (`.vitepress/markdown.ts`). Simple inline fractions are written with a slash, a formula only breaks after a relation, and the punctuation after it stays on its line.
+- The widgets are Vue components. Their logic (toy ciphers, games, number theory) lives in `packages/core/src/` with unit tests.
+- Study progress (*Mark as studied*, the *Must-know first* filter, the last page read) is kept in your browser's `localStorage` and never leaves it.
+- Typography: Source Serif 4, Inter and IBM Plex Mono, self-hosted.
 - Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `master`.
 
 ```
-src/
-├── content/docs/
-│   ├── index.mdx           landing page
-│   ├── exam-guide.mdx      what the teacher said about the exam
-│   ├── topics/             the 14 topic pages
-│   └── exam/               reductions cookbook, homeworks, worksheets, glossary
-├── components/             callout boxes, exam tags, landing hero
-│   └── widgets/            game stepper, modes playground, public-key calculator
-├── lib/                    widget logic and tests
-└── styles/theme.css        colours, fonts, callouts
+content/
+├── index.md                landing page
+├── exam-guide.md           what the teacher said about the exam
+├── topics/                 the 14 topic pages
+└── exam/                   reductions cookbook, homeworks, worksheets, glossary
+.vitepress/
+├── config.mts              site, sidebar, search
+├── markdown.ts             math, "From the lecture" and "What the exam expects" boxes
+└── theme/                  layout, reading aids, landing page, styles
+    └── widgets/            the interactive widgets
+packages/core/src/          widget logic and tests
 ```

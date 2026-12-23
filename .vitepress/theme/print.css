@@ -1,0 +1,13 @@
+/* Print: article only, full width, all proofs open (ConceptTools also opens them on beforeprint), figures kept. */
+@media print {
+  .VPNav, .VPSidebar, .VPLocalNav, .VPDocAside, .VPDocFooter, .VPFooter, .aside, .ga-tools, .ga-copy-link,
+  .ga-lesson-pages, .ga-controls, .ga-lesson-top button { display: none !important; }
+  .VPContent, .VPDoc, .VPDoc .container, .VPDoc .content, .VPDoc .content-container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .vp-doc :is(.ga-box, .ga-proof, .ga-reveal) { max-width: none; }
+  .vp-doc .ga-proof > .ga-proof-body, .vp-doc details > :not(summary) { display: block !important; content-visibility: visible !important; }
+  html.ga-recall :is(.ga-box-body, .ga-proof-body) { filter: none !important; user-select: auto !important; }
+  html.ga-recall :is(.ga-box-body, .ga-proof-body)::after { content: none !important; }
+  .ga-box, .ga-proof, figure, .ga-figure-anchor, svg { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .vp-doc .ga-box, .ga-goal { background: none !important; box-shadow: none !important; }
+}
