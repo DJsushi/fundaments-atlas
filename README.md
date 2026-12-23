@@ -29,7 +29,7 @@ Every topic of the course, what the exam expects from it, and what the teacher e
   - *Feistel viewer*: a toy Feistel cipher round by round, encryption and decryption, and a flipped bit spreading.
   - *Birthday bound* and *length extension*: collision odds for real hash sizes, and the attack on `h(k‖m)` on a toy Merkle–Damgård hash.
   - *Power wheel* and *curve explorer*: orders and generators in ℤₙ*, and point addition on elliptic curves over the reals and over 𝔽ₚ.
-- *Mark as studied* with ticks in the sidebar and progress on the landing page, a *Must-know first* filter that folds the sections you need not memorize, reveal-all for self-checks, a *Must-know checklist* of every tagged section to tick off while revising, a *Continue* link on the landing page to the page you last read, `[` `]` keys for the previous and next page, and `?` for the list of keys.
+- *Mark as studied* with ticks in the sidebar and progress on the landing page, a *Must-know first* filter that folds the sections you need not memorize, reveal-all for self-checks, a *Must-know checklist* of every tagged section to tick off while revising, previews of linked sections when you hover a link, a *Continue* link on the landing page to the page you last read, `[` `]` keys for the previous and next page, and `?` for the list of keys.
 - Pages switch without reloading, full-text search, light and dark themes, and a layout that works from phones up.
 
 ![A topic page with the green From the lecture box](.github/assets/topic.png)
