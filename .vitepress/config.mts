@@ -22,6 +22,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     text: 'Exam prep',
     items: [
       { text: 'Must-know checklist', link: '/exam/checklist' },
+      { text: 'Practice cards', link: '/exam/practice' },
       { text: 'Reductions cookbook', link: '/exam/reductions' },
       { text: 'Homeworks', link: '/exam/homeworks' },
       { text: 'Worksheets', link: '/exam/worksheets/', collapsed: true, items: pages('exam/worksheets', ['index.md']) },

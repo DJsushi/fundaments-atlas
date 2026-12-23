@@ -17,6 +17,7 @@ const NOT_EXAMINED = new Set(['/topics/13-zero-knowledge'])
 const prep = [
   { href: '/exam-guide', title: 'Exam guide', text: 'Format, what is asked, and what the teacher said not to memorize.' },
   { href: '/exam/checklist', title: 'Must-know checklist', text: 'Every must-know section in one list, to tick off while revising.' },
+  { href: '/exam/practice', title: 'Practice cards', text: 'The self-check questions of all topics as flashcards, shuffled.' },
   { href: '/exam/reductions', title: 'Reductions cookbook', text: 'The hardest exam task, step by step, with the standard proofs.' },
   { href: '/exam/homeworks', title: 'Homeworks', text: 'The idea of each one. One exam question replays them.' },
   { href: '/exam/worksheets/', title: 'Worksheets', text: 'All eight, with hints and full solutions you can reveal.' },

@@ -14,6 +14,7 @@ import RevealAll from './RevealAll.vue'
 import HomePage from './HomePage.vue'
 import Checklist from './Checklist.vue'
 import LinkPreview from './LinkPreview.vue'
+import Practice from './Practice.vue'
 
 // every widgets/<Name>.vue is usable in Markdown as <Name />
 const widgets = import.meta.glob<{ default: Component }>('./widgets/*.vue', { eager: true })
@@ -26,7 +27,7 @@ export default {
     'layout-bottom': () => [h(ReadingAids), h(LinkPreview)],
   }),
   enhanceApp({ app }) {
-    for (const [name, c] of Object.entries({ ExamFilter, RevealAll, HomePage, Checklist })) app.component(name, c)
+    for (const [name, c] of Object.entries({ ExamFilter, RevealAll, HomePage, Checklist, Practice })) app.component(name, c)
     for (const [file, mod] of Object.entries(widgets)) app.component(file.replace(/^.*\/|\.vue$/g, ''), mod.default)
   },
 } satisfies Theme

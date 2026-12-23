@@ -97,6 +97,8 @@
 .atlas-btn:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .atlas-btn:focus-visible { outline: var(--ga-focus); outline-offset: 2px; }
 .atlas-btn[aria-pressed='true'] { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+.atlas-btn-primary { color: var(--vp-c-white); background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.atlas-btn-primary:hover { color: var(--vp-c-white); background: var(--vp-c-brand-2); border-color: var(--vp-c-brand-2); }
 [data-atlas-collapsed] { display: none !important; }
 
 .VPSidebar a[data-studied] .text::after, .atlas-home a[data-studied]::after { content: ' ✓'; color: var(--box-green-ink); font-weight: 600; }
