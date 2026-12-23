@@ -43,6 +43,11 @@ export default defineConfig({
     ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#15171b' }],
     ['link', { rel: 'preload', href: '/fonts/source-serif-4-400-600-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }],
   ],
+  // The Astro site's URLs ended in a slash (/topics/06-macs/); GitHub Pages answers those with 404.html, which forwards here.
+  transformHead: ({ pageData }) =>
+    pageData.relativePath === '404.md'
+      ? [['script', {}, "var p=location.pathname;if(p.length>1&&p.slice(-1)==='/')location.replace(p.slice(0,-1)+location.search+location.hash)"]]
+      : [],
   markdown: {
     attrs: { disable: true },
     config: md => setupMarkdown(md),
