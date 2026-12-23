@@ -110,3 +110,6 @@
    prose rules too: the reading measure and the highlighter band on bold text */
 .vp-doc .vp-raw :is(p, ul, ol, blockquote, h2, h3, h4) { max-width: none; }
 .vp-doc .vp-raw :is(strong, b) { background-image: none; }
+
+/* exam tags inside search excerpts get clipped under the result title */
+.VPLocalSearchBox .exam-tag { display: none; }

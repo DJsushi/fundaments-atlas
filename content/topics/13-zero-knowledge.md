@@ -137,7 +137,7 @@ Apply the trick to Schnorr (the signatures page writes $k, \kappa, \rho$ for $k_
 
 :::
 
-The hash is the only reason the challenge is trustworthy, so the non-interactive version is secure only if the hash behaves like a random function: a heuristic, not a proof from the sigma protocol alone. {/* TODO(verify): the "random function / random oracle" remark is standard textbook material, not stated in the lecture. Checked: slide 16 says only "secure hash function" and the teacher calls the trick a "heuristic" (01:27:46). */}
+The hash is the only reason the challenge is trustworthy, so the non-interactive version is secure only if the hash behaves like a random function: a heuristic, not a proof from the sigma protocol alone. <!-- TODO(verify): the "random function / random oracle" remark is standard textbook material, not stated in the lecture. Checked: slide 16 says only "secure hash function" and the teacher calls the trick a "heuristic" (01:27:46). -->
 
 ## Self-check
 

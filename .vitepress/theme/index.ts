@@ -12,6 +12,7 @@ import ReadingAids from './ReadingAids.vue'
 import ExamFilter from './ExamFilter.vue'
 import RevealAll from './RevealAll.vue'
 import HomePage from './HomePage.vue'
+import Checklist from './Checklist.vue'
 
 // every widgets/<Name>.vue is usable in Markdown as <Name />
 const widgets = import.meta.glob<{ default: Component }>('./widgets/*.vue', { eager: true })
@@ -24,7 +25,7 @@ export default {
     'layout-bottom': () => h(ReadingAids),
   }),
   enhanceApp({ app }) {
-    for (const [name, c] of Object.entries({ ExamFilter, RevealAll, HomePage })) app.component(name, c)
+    for (const [name, c] of Object.entries({ ExamFilter, RevealAll, HomePage, Checklist })) app.component(name, c)
     for (const [file, mod] of Object.entries(widgets)) app.component(file.replace(/^.*\/|\.vue$/g, ''), mod.default)
   },
 } satisfies Theme

@@ -87,7 +87,7 @@ Do not tell the sender whether the padding was valid: no distinct error and no t
 3. Compute the padding $p$ of $k \,\|\, m$ (it depends only on the length), choose $m'$, and run the chain on $m'$ plus the final padding for length $\mathrm{len}(k \,\|\, m \,\|\, p \,\|\, m')$.
 4. Output the new message $m \,\|\, p \,\|\, m'$ with that tag. It is a valid tag for a message never queried, an existential forgery, and $k$ was never needed.
 
-{/* TODO(verify): how homework 2 hands over the hash (a library with settable initial state, a custom toy hash, a web service) and whether the key length is given or must be tried is not stated in the lectures. Checked: Lecture 6 (00:01:35, 00:53:29) and Lecture 5 (01:39:38) only say the task exists and that the attack outline is the one above. */}
+<!-- TODO(verify): how homework 2 hands over the hash (a library with settable initial state, a custom toy hash, a web service) and whether the key length is given or must be tried is not stated in the lectures. Checked: Lecture 6 (00:01:35, 00:53:29) and Lecture 5 (01:39:38) only say the task exists and that the attack outline is the one above. -->
 
 **Be ready to explain.**
 
@@ -127,7 +127,7 @@ The teacher's decomposition into three steps: brute force $k$ modulo each small 
 
 **Key idea.** In ECDH the victim computes $k \cdot P$ from the secret scalar $k$ and a point $P$ that the attacker sends, and the result is used as the shared secret, so the attacker can see what it implies. If the group order has small factors, then $k \cdot P$ carries the information $k \bmod r$ for each small factor $r$, and $r$ guesses are enough to find it (the teacher's example: $r = 5$, five guesses, "reduce the search space for $k$ by 20%", Lecture 10, 01:32:06 to 01:33:03). Repeating for every small prime factor and gluing with the CRT gives $k$ modulo their product. When that product exceeds $k$, it is $k$.
 
-{/* TODO(verify): the lecture does not explain why k·P reveals k mod r ("this is written in the attack description"). The standard reason is that a point of order r satisfies k·Q = (k mod r)·Q, so the answers for such a Q take only r values. Whether the homework sends such points is not stated. Checked: pages 10 and 11 give the same reason, and the transcript (Lecture 10, 01:32:49) defers to the attack description. */}
+<!-- TODO(verify): the lecture does not explain why k·P reveals k mod r ("this is written in the attack description"). The standard reason is that a point of order r satisfies k·Q = (k mod r)·Q, so the answers for such a Q take only r values. Whether the homework sends such points is not stated. Checked: pages 10 and 11 give the same reason, and the transcript (Lecture 10, 01:32:49) defers to the attack description. -->
 
 **Be ready to explain.**
 

@@ -178,7 +178,7 @@ CCM is the "potentially risky" case, since it is MAC-then-encrypt. The teacher f
 
 :::
 
-{/* TODO(verify): the claim of a security theorem for CCM with nonce-based CTR is made in the lecture (01:22:25) but is not on the slides. Checked slides 07 (text and PDF): the theorem is not stated there, so the page attributes it to the teacher. */}
+<!-- TODO(verify): the claim of a security theorem for CCM with nonce-based CTR is made in the lecture (01:22:25) but is not on the slides. Checked slides 07 (text and PDF): the theorem is not stated there, so the page attributes it to the teacher. -->
 
 **AEAD.** All state-of-the-art AE modes support **authenticated encryption with associated data**. The input has two parts: the **message**, which is encrypted and authenticated, and the **associated data**, which is only authenticated. The associated data may be service information, for instance a packet header, where secrecy is not needed but integrity is. Leaving it unencrypted saves computation (Lecture 7, 01:23:51).
 

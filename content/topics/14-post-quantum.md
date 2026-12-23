@@ -218,7 +218,7 @@ The teacher still recommends adopting ML-KEM, "because it's simply the only wide
 
 :::
 
-{/* TODO(verify): the Anthropic attack, the December 2026 NSA advisory and the 2026 hardware items are reported as the slides state them; they could not be checked against any other source. Reviewed: wording matches slides 19, 20 and 27; the lecture only confirms the attack (01:38:15) and the push for faster adoption (01:11:33). */}
+<!-- TODO(verify): the Anthropic attack, the December 2026 NSA advisory and the 2026 hardware items are reported as the slides state them; they could not be checked against any other source. Reviewed: wording matches slides 19, 20 and 27; the lecture only confirms the attack (01:38:15) and the push for faster adoption (01:11:33). -->
 
 ## Self-check
 

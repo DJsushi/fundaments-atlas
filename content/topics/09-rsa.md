@@ -75,7 +75,7 @@ The teacher's example: $m^{21}$ naively is 21 multiplications. Instead compute $
 
 Decryption can use the factorization of $N$ (which the key owner knows). Instead of one exponentiation modulo $N$, compute two small ones, $m_p = c^{d \bmod (p-1)} \bmod p$ and $m_q = c^{d \bmod (q-1)} \bmod q$, and glue them: the unique $x \in \{0, \dots, N-1\}$ with $x \equiv m_p \pmod p$ and $x \equiv m_q \pmod q$ is $m$. In the example, $d_p = 2753 \bmod 60 = 53$, $d_q = 2753 \bmod 52 = 49$, so $m_p = 4$, $m_q = 12$, and $x = 65$.
 
-{/* Checked against slides 08_rsa and lectures 8 and 9: CRT decryption is not covered anywhere, the CRT appears only for the broadcast attack. The teacher's "do not remember" remark (Lecture 9, 00:31:55) is about the explicit solution formula on the CRT slide. */}
+<!-- Checked against slides 08_rsa and lectures 8 and 9: CRT decryption is not covered anywhere, the CRT appears only for the broadcast attack. The teacher's "do not remember" remark (Lecture 9, 00:31:55) is about the explicit solution formula on the CRT slide. -->
 This speed-up is standard textbook material and is **not covered by the slides or lectures** (they use the CRT only for the broadcast attack below), so treat it as an optional extra.
 
 The CRT itself (below) only needs to be known as a fact: for pairwise coprime moduli, a system of congruences has exactly one solution below the product, and an algorithm computes it. The explicit formula is on the slide, and the teacher said not to learn it (Lecture 9, 00:31:55).

@@ -265,7 +265,7 @@ $$
 
 It is linear but complex, and provides **diffusion**. The matrix is invertible over $GF(2^8)$, so the step is invertible.
 
-{/* Checked against the PDF (slide 32): the matrix above is the one printed there and is the standard AES MixColumns matrix. */}
+<!-- Checked against the PDF (slide 32): the matrix above is the one printed there and is the standard AES MixColumns matrix. -->
 
 ::: lecture Lecture 4, 00:09:04
 
@@ -276,7 +276,7 @@ ShiftRows and MixColumns are both linear. Without SubBytes the whole cipher woul
 ## Arithmetic in $GF(2^8)$
 <span class="exam-tag must">Must know</span>
 
-{/* Tagged "must" because worksheet 4 assignment 1 asks for a $GF(2^8)$ multiplication, which can reasonably be an exam exercise. The teacher made no explicit exam remark. */}
+<!-- Tagged "must" because worksheet 4 assignment 1 asks for a $GF(2^8)$ multiplication, which can reasonably be an exam exercise. The teacher made no explicit exam remark. -->
 
 **Why not ordinary arithmetic.** Multiplying bytes as integers can exceed 255. Discarding the overflow loses information, so the step could not be inverted; AND is not invertible either (Lecture 4, 00:12:09 and 00:16:13). What is needed: "addition" and "multiplication" of bytes that obey the usual laws (associativity, distributivity, inverses), that is, a **field**.
 
