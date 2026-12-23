@@ -44,11 +44,27 @@ export default defineConfig({
     ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#15171b' }],
     ['link', { rel: 'preload', href: '/fonts/source-serif-4-400-600-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }],
   ],
-  // The Astro site's URLs ended in a slash (/topics/06-macs/); GitHub Pages answers those with 404.html, which forwards here.
-  transformHead: ({ pageData }) =>
-    pageData.relativePath === '404.md'
-      ? [['script', {}, "var p=location.pathname;if(p.length>1&&p.slice(-1)==='/')location.replace(p.slice(0,-1)+location.search+location.hash)"]]
-      : [],
+  transformHead: ({ pageData, siteConfig }) => {
+    // The Astro site's URLs ended in a slash (/topics/06-macs/); GitHub Pages answers those with 404.html, which forwards here.
+    if (pageData.relativePath === '404.md')
+      return [['script', {}, "var p=location.pathname;if(p.length>1&&p.slice(-1)==='/')location.replace(p.slice(0,-1)+location.search+location.hash)"]]
+    // link previews in chats and social sites
+    const site = siteConfig.site
+    const url = 'https://applied.gaens.dev/' + pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const title = pageData.title && pageData.relativePath !== 'index.md' ? `${pageData.title} | ${site.title}` : `${site.title}: Fundamentals of Cryptography`
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: site.title }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: pageData.description || site.description }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:image', content: 'https://applied.gaens.dev/og.png' }],
+      ['meta', { property: 'og:image:width', content: '1200' }],
+      ['meta', { property: 'og:image:height', content: '630' }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ]
+  },
   markdown: {
     attrs: { disable: true },
     config: md => setupMarkdown(md),

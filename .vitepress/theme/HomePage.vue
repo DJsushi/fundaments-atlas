@@ -25,7 +25,7 @@ const prep = [
 </script>
 
 <template>
-  <div class="home atlas-home">
+  <main class="home atlas-home">
     <section class="hero">
       <PadField />
       <div class="hero-inner">
@@ -76,7 +76,7 @@ const prep = [
         </dl>
       </div>
     </section>
-  </div>
+  </main>
 </template>
 
 <style scoped>
