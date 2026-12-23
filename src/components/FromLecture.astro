@@ -1,0 +1,23 @@
+---
+// What the teacher said in a lecture that is not on the slides. `source` names the recording,
+// `time` points into its transcript (hh:mm:ss).
+interface Props {
+	source: string;
+	time: string;
+}
+const { source, time } = Astro.props;
+---
+
+<aside class="atlas-box green" aria-label={`From ${source}, at ${time}`}>
+	<p class="atlas-box-title">From the lecture <span class="where">{source}, {time}</span></p>
+	<div class="atlas-box-body"><slot /></div>
+</aside>
+
+<style>
+	.where {
+		font-weight: 400;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

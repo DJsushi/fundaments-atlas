@@ -1,0 +1,195 @@
+---
+// Landing hero, after Graph Atlas: big serif title, lead, two buttons, and a live background.
+// The background is a one-time pad: a field of ciphertext letters; near the pointer the key is
+// applied and the plaintext shows through. Replaces Starlight's Hero (see astro.config.mjs).
+import { LinkButton } from '@astrojs/starlight/components';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { tagline, actions = [] } = data.hero || {};
+---
+
+<div class="hero">
+	<canvas class="pad" aria-hidden="true"></canvas>
+	<div class="copy">
+		<h1 id="_top" data-page-title>IA174 <em>Atlas</em></h1>
+		{tagline && <p class="lead" set:html={tagline} />}
+		{actions.length > 0 && (
+			<div class="actions">
+				{actions.map(({ link: href, text, variant }) => (
+					<LinkButton {href} variant={variant === 'minimal' ? 'secondary' : 'primary'}>
+						{text}
+					</LinkButton>
+				))}
+			</div>
+		)}
+		<a class="aside-link" href="/exam-guide/">What did the teacher say about the exam?</a>
+	</div>
+	<p class="caption">Behind this text: a one-time pad. Move the pointer to apply the key and read the plaintext.</p>
+</div>
+
+<script>
+	const PLAIN =
+		'THE ONE TIME PAD IS PERFECTLY SECRET IF THE KEY IS UNIFORM AS LONG AS THE MESSAGE AND NEVER USED TWICE ';
+	const A = 65;
+
+	for (const hero of document.querySelectorAll<HTMLElement>('.hero')) {
+		const canvas = hero.querySelector('canvas')!;
+		const ctx = canvas.getContext('2d')!;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let cols = 0, rows = 0, cell = 22, dpr = 1;
+		let cipher: string[] = [], plain: string[] = [], glow: Float32Array = new Float32Array(0);
+		let px = -1e4, py = -1e4, raf = 0;
+		let ink = '', accent = '';
+
+		const readColors = () => {
+			const s = getComputedStyle(document.documentElement);
+			ink = s.getPropertyValue('--sl-color-gray-4').trim();
+			accent = s.getPropertyValue('--sl-color-accent').trim();
+		};
+
+		const layout = () => {
+			dpr = Math.min(devicePixelRatio || 1, 2);
+			const { width, height } = hero.getBoundingClientRect();
+			canvas.width = width * dpr;
+			canvas.height = height * dpr;
+			cell = Math.max(18, Math.min(26, width / 60));
+			cols = Math.ceil(width / cell);
+			rows = Math.ceil(height / cell);
+			cipher = [];
+			plain = [];
+			glow = new Float32Array(cols * rows);
+			let i = 0;
+			for (let r = 0; r < rows; r++)
+				for (let c = 0; c < cols; c++, i++) {
+					const p = PLAIN[i % PLAIN.length];
+					plain.push(p);
+					// A space stays a space in both texts so the words keep their shape.
+					cipher.push(p === ' ' ? ' ' : String.fromCharCode(((p.charCodeAt(0) - A + 1 + Math.floor(Math.random() * 25)) % 26) + A));
+				}
+			draw();
+		};
+
+		const draw = () => {
+			raf = 0;
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			ctx.font = `500 ${cell * 0.58}px 'IBM Plex Mono', ui-monospace, monospace`;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			const R = cell * 5;
+			let live = false;
+			for (let r = 0, i = 0; r < rows; r++)
+				for (let c = 0; c < cols; c++, i++) {
+					const x = c * cell + cell / 2, y = r * cell + cell / 2;
+					const d = Math.hypot(x - px, y - py);
+					const target = d < R ? 1 - d / R : 0;
+					// Rise fast towards the pointer, fade slowly after it leaves.
+					glow[i] = target > glow[i] ? target : glow[i] * 0.94;
+					if (glow[i] < 0.01) glow[i] = 0;
+					else live = true;
+					const g = glow[i];
+					if (g > 0.35) {
+						ctx.globalAlpha = Math.min(1, 0.4 + g);
+						ctx.fillStyle = accent;
+						ctx.fillText(plain[i], x, y);
+					} else {
+						ctx.globalAlpha = 0.32 - g * 0.5;
+						ctx.fillStyle = ink;
+						ctx.fillText(cipher[i], x, y);
+					}
+				}
+			ctx.globalAlpha = 1;
+			if (live && !still) raf = requestAnimationFrame(draw);
+		};
+		const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+		hero.addEventListener('pointermove', (e) => {
+			if (still) return;
+			const b = hero.getBoundingClientRect();
+			px = e.clientX - b.left;
+			py = e.clientY - b.top;
+			schedule();
+		});
+		hero.addEventListener('pointerleave', () => { px = py = -1e4; schedule(); });
+		new ResizeObserver(layout).observe(hero);
+		new MutationObserver(() => { readColors(); schedule(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+		readColors();
+		document.fonts?.ready.then(schedule);
+	}
+</script>
+
+<style>
+	.hero {
+		position: relative;
+		isolation: isolate;
+		margin-inline: calc(-1 * var(--sl-content-pad-x, 1.5rem));
+		padding: clamp(3rem, 10vh, 7rem) var(--sl-content-pad-x, 1.5rem) 4.5rem;
+		overflow: hidden;
+	}
+	.pad {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+		/* Keep the field faint behind the words, stronger towards the right. */
+		mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0.35) 45%, #000 75%);
+	}
+	.copy {
+		max-width: 38rem;
+	}
+	h1 {
+		font-family: var(--atlas-serif);
+		font-weight: 600;
+		font-size: clamp(3.25rem, 2rem + 5vw, 6rem);
+		line-height: 0.98;
+		letter-spacing: -0.03em;
+		color: var(--sl-color-white);
+		margin: 0;
+	}
+	h1 em {
+		font-weight: 500;
+	}
+	.lead {
+		font-family: var(--atlas-serif);
+		font-size: clamp(1.15rem, 1rem + 0.5vw, 1.375rem);
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+		margin: 1.75rem 0 0;
+		max-width: 33rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+	.aside-link {
+		display: inline-block;
+		margin-top: 1.25rem;
+		font-size: 0.9375rem;
+		color: var(--sl-color-gray-2);
+		text-decoration: underline;
+		text-decoration-color: var(--sl-color-gray-4);
+		text-underline-offset: 0.3em;
+	}
+	.aside-link:hover {
+		color: var(--sl-color-accent);
+	}
+	.caption {
+		position: absolute;
+		right: var(--sl-content-pad-x, 1.5rem);
+		bottom: 1rem;
+		max-width: 22rem;
+		margin: 0;
+		text-align: right;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		color: var(--sl-color-gray-3);
+	}
+	@media (hover: none) {
+		.caption {
+			display: none;
+		}
+	}
+</style>
