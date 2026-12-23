@@ -324,6 +324,11 @@ html {
 .sl-markdown-content table {
 	font-size: 1rem;
 	line-height: 1.45;
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	/* keeps the absolutely placed screen-reader copies (math-nowrap.mjs) inside the scroll area */
+	position: relative;
 }
 .sl-markdown-content th {
 	font-family: var(--sl-font);
@@ -334,4 +339,13 @@ html {
 .sl-markdown-content :is(th, td) {
 	padding: 0.5rem 0.75rem;
 	border-color: var(--sl-color-hairline);
+}
+
+/* Inline math breaks only after relations (=, <=); punctuation touching it stays with it (math-nowrap.mjs). */
+.math-nowrap {
+	white-space: nowrap;
+}
+.math-punct {
+	font-family: var(--atlas-serif);
+	font-size: calc(1em / 1.05);
 }

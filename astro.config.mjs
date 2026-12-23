@@ -4,6 +4,8 @@ import starlight from '@astrojs/starlight';
 import preact from '@astrojs/preact';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import remarkInlineFrac from './src/lib/inline-frac.mjs';
+import rehypeMathNowrap from './src/lib/math-nowrap.mjs';
 
 export default defineConfig({
 	site: 'https://applied.gaens.dev',
@@ -11,8 +13,8 @@ export default defineConfig({
 	outDir: process.env.ATLAS_OUT || './dist',
 	cacheDir: process.env.ATLAS_CACHE || './node_modules/.astro',
 	markdown: {
-		remarkPlugins: [remarkMath],
-		rehypePlugins: [rehypeKatex],
+		remarkPlugins: [remarkMath, remarkInlineFrac],
+		rehypePlugins: [rehypeKatex, rehypeMathNowrap],
 	},
 	integrations: [
 		starlight({
