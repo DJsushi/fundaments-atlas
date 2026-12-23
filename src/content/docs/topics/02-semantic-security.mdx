@@ -7,6 +7,7 @@ import ExamTag from '../../../components/ExamTag.astro';
 import ExamFocus from '../../../components/ExamFocus.astro';
 import FromLecture from '../../../components/FromLecture.astro';
 import GameStepper from '../../../components/widgets/GameStepper.tsx';
+import AdvantageLab from '../../../components/widgets/AdvantageLab.tsx';
 
 **TL;DR**
 
@@ -40,7 +41,10 @@ Semantic security keeps the game and relaxes two things:
 
 <GameStepper client:visible game="ss" />
 
-**Definition 1 (semantic advantage).** $\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) = \Pr[A \text{ wins the semantic attack game against } \mathcal E] - \tfrac12$.
+**Definition 1 (semantic advantage).**
+$$
+\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) = \Pr[A \text{ wins the semantic attack game against } \mathcal E] - \tfrac12 .
+$$
 
 **Definition 2 (semantically secure cipher).** $\mathcal E$ is **$\varepsilon$-semantically secure** if every efficient adversary has $\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) \le \varepsilon$. It is **semantically secure** if it is $\varepsilon$-semantically secure for a negligible $\varepsilon$.
 
@@ -93,7 +97,10 @@ Let $G : S \to R$ be a PRG. A **PRG adversary** is a probabilistic algorithm tha
 
 <GameStepper client:visible game="prg" />
 
-**Definition 3 (PRG advantage).** $\mathrm{Adv}_{\mathrm{PRG}}(G, A) = \Pr[A \text{ wins the PRG attack game against } G] - \tfrac12$.
+**Definition 3 (PRG advantage).**
+$$
+\mathrm{Adv}_{\mathrm{PRG}}(G, A) = \Pr[A \text{ wins the PRG attack game against } G] - \tfrac12 .
+$$
 
 **Definition 4 (secure PRG).** $G$ is **$\varepsilon$-secure** if every efficient PRG adversary has $\mathrm{Adv}_{\mathrm{PRG}}(G, A) \le \varepsilon$. It is **secure** if $\varepsilon$ is negligible.
 
@@ -106,6 +113,10 @@ Take $G(s) = s \,\|\, s$ for a 128-bit seed $s$ (the teacher's example, copying 
 - By the law of total probability, $\Pr[A \text{ wins}] = \tfrac12 \cdot 1 + \tfrac12(1 - 2^{-128})$, an advantage of $\tfrac12 - 2^{-129}$, nearly the maximum possible.
 
 <GameStepper client:visible game="prg-copy" />
+
+The stepper above shows who sends what. To see the numbers, play the game thousands of times: pick a generator and a test, and watch the win rate settle on the exact value.
+
+<AdvantageLab client:visible />
 
 The pattern for every "this PRG is insecure" proof: describe the distinguisher, compute $\Pr[\text{wins} \mid \mathit{fake}]$ and $\Pr[\text{wins} \mid \mathit{rand}]$, combine with the law of total probability (each world has probability $\tfrac12$), and show the advantage is not negligible. Worksheet 2, assignment 2, does this twice (see the self-check).
 

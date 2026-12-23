@@ -6,6 +6,7 @@ description: Pseudorandom permutations and functions, DES and AES.
 import ExamTag from '../../../components/ExamTag.astro';
 import ExamFocus from '../../../components/ExamFocus.astro';
 import FromLecture from '../../../components/FromLecture.astro';
+import FeistelViewer from '../../../components/widgets/FeistelViewer.tsx';
 
 **TL;DR**
 
@@ -177,6 +178,10 @@ A *linear* relation is an XOR of some key bits, plaintext bits and ciphertext bi
 
 **DES (Data Encryption Standard).** Developed in 1975 at IBM at the request of the US National Bureau of Standards (today NIST). A 16-round **Feistel network** with a **56-bit key** and **64-bit block**. It was the first standardized and widely used block cipher. Parts of the design were kept secret, which led to suspicion of backdoors; the design was published in 1994. Later it became clear that the design resisted **differential cryptanalysis**, published only in the early 1990s.
 
+Try a toy 16-bit Feistel ladder (the construction behind DES and the PRF-to-PRP step in [Pseudorandom functions](#pseudorandom-functions)): step through the rounds, decrypt with the keys reversed, and flip a bit to see why one or two rounds hide almost nothing.
+
+<FeistelViewer client:visible />
+
 The real weakness of DES is the **small key space**, criticised already at publication. Brute force with consumer hardware was possible from the late 1990s (slide: the DES challenge, $250,000 hardware in 1998, $10,000 in 2007).
 
 **3-DES.** $E_{3\text{-}\mathrm{DES}}(k, m) = E_{\mathrm{DES}}(k_3, D_{\mathrm{DES}}(k_2, E_{\mathrm{DES}}(k_1, m)))$ with a 168-bit key $k = k_1 \| k_2 \| k_3$. It is respected, needing $2^{112}$ steps to brute force, but too slow. This led NIST to hold the competition for AES.
@@ -292,7 +297,15 @@ The set of all bytes with $\oplus$ and this multiplication $\bullet$ is the **Ga
 
 **Worked example (worksheet 4, assignment 1).** Compute $\texttt{0x57} \bullet \texttt{0x13}$. Here $\texttt{0x57} = 0101\,0111_2 = x^6 + x^4 + x^2 + x + 1$ and $\texttt{0x13} = x^4 + x + 1$.
 
-1. Multiply over $\mathbb Z_2$: $a(x)\,x^4 + a(x)\,x + a(x)$ equals $x^{10} + x^8 + x^6 + x^5 + x^4 \;+\; x^7 + x^5 + x^3 + x^2 + x \;+\; x^6 + x^4 + x^2 + x + 1$. Terms that appear twice cancel (coefficients mod 2), leaving
+1. Multiply over $\mathbb Z_2$: $a(x)\,x^4 + a(x)\,x + a(x)$ equals
+$$
+\begin{aligned}
+&x^{10} + x^8 + x^6 + x^5 + x^4 \\
+{}+{} &x^7 + x^5 + x^3 + x^2 + x \\
+{}+{} &x^6 + x^4 + x^2 + x + 1 .
+\end{aligned}
+$$
+Terms that appear twice cancel (coefficients mod 2), leaving
 $$
 P(x) = x^{10} + x^8 + x^7 + x^3 + 1 .
 $$

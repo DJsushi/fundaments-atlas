@@ -4,7 +4,7 @@
 	margin-block: 1.5rem;
 	border: 1px solid var(--sl-color-gray-5);
 	border-radius: 0.5rem;
-	background: var(--sl-color-gray-6);
+	background: var(--atlas-panel);
 	font-family: var(--sl-font);
 	font-size: 0.9rem;
 	line-height: 1.45;

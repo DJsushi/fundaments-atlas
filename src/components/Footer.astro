@@ -1,0 +1,20 @@
+---
+// Wraps Starlight's Footer: "mark as studied" above the pagination, keyboard hint below, plus the
+// reading bar and back-to-top button. Everything is hidden until scripts/qol.ts switches it on.
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const isPage = entry.data.template !== 'splash' && entry.id !== '404';
+---
+
+{isPage && <button type="button" class="qol-studied" hidden>Mark as studied</button>}
+<Default {...Astro.props}><slot /></Default>
+<p class="qol-keys" hidden>
+	Keys: <kbd>[</kbd> previous page, <kbd>]</kbd> next page, <kbd>/</kbd> search
+</p>
+<div class="qol-reading" aria-hidden="true"><span></span></div>
+<button type="button" class="qol-top" aria-label="Back to top" hidden>↑</button>
+
+<script>
+	import '../scripts/qol';
+</script>

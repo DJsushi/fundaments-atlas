@@ -5,7 +5,7 @@
 	border: 1px solid var(--sl-color-gray-5);
 	border-top: 0.25rem solid var(--sl-color-accent);
 	border-radius: 0.5rem;
-	background: var(--sl-color-gray-6);
+	background: var(--atlas-panel);
 	color: var(--sl-color-gray-1);
 	font-family: var(--sl-font);
 	font-size: 0.95rem;

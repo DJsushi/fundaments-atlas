@@ -1,0 +1,12 @@
+---
+// Wraps Starlight's page title and adds the exam filter control (shown by scripts/qol.ts only
+// when the page has "don't memorize" sections).
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+<div class="qol-filter" role="group" aria-label="Which sections to show" hidden>
+	<span>Show:</span>
+	<button type="button" data-mode="all" aria-pressed="true">Everything</button>
+	<button type="button" data-mode="must" aria-pressed="false">Must-know first</button>
+</div>

@@ -6,6 +6,7 @@ description: Shannon's perfect secrecy, the one-time pad, Shannon's key-length t
 import ExamTag from '../../../components/ExamTag.astro';
 import ExamFocus from '../../../components/ExamFocus.astro';
 import FromLecture from '../../../components/FromLecture.astro';
+import PadLab from '../../../components/widgets/PadLab.tsx';
 
 **TL;DR**
 
@@ -137,6 +138,10 @@ The proof is one line, and the teacher says proofs are there for understanding. 
 
 </FromLecture>
 
+Choose two messages and a key distribution to compare what an eavesdropper sees for each one.
+
+<PadLab part="secrecy" client:visible />
+
 ### Malleability
 <ExamTag level="must" />
 
@@ -164,6 +169,10 @@ The key cancels and the randomness of the key is gone. What remains is the XOR o
 If $m_1, m_2$ are encoded English, frequent trigrams such as "THE" will sometimes align in $m_1 \oplus m_2$ and show a detectable pattern. That reveals part of the key and, with guessing, the rest (01:19:41 to 01:20:22). The historical case is the Venona project: US agencies broke Soviet traffic because the Soviets reused pads in a cyclic scheme (01:17:43 to 01:18:02). Used once, the OTP is perfectly secure; used twice, it is not a perfect cipher any more (01:20:30). Recovering a message bit from an OTP ciphertext means recovering the corresponding key bit, which is itself random, so nothing is learned from one ciphertext alone (01:21:43).
 
 </FromLecture>
+
+Try the reuse yourself: encrypt two messages under one key, then slide a guessed word along the xor of the ciphertexts.
+
+<PadLab part="reuse" client:visible />
 
 Modern modes that reuse a keystream fail in the same way: see the pitfalls on the [modes of operation](/topics/04-modes-of-operation/) page.
 

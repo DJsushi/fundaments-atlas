@@ -6,6 +6,8 @@ description: Collision resistance, birthday attacks, Merkle–Damgård, Davies�
 import ExamTag from '../../../components/ExamTag.astro';
 import ExamFocus from '../../../components/ExamFocus.astro';
 import FromLecture from '../../../components/FromLecture.astro';
+import BirthdayBound from '../../../components/widgets/BirthdayBound.tsx';
+import LengthExtension from '../../../components/widgets/LengthExtension.tsx';
 
 **TL;DR**
 
@@ -90,6 +92,10 @@ which gives 50% at $q = \sqrt{2 \ln 2}\,\sqrt N \approx 1.18\sqrt N$. The teache
 With $\ell = 128$ the baseline collision attack costs $2^{64}$ hash evaluations. That is "not a very astronomical number": DES with $2^{56}$ keys can be brute-forced on today's hardware. If hashes are too short, no inner cleverness saves the function. With $\ell = 160$ (SHA-1) the birthday cost is about $2^{80}$ (01:35:24).
 
 </FromLecture>
+
+Move the sliders to see how far apart the collision and preimage curves sit, and run the toy simulation on a short hash.
+
+<BirthdayBound client:visible />
 
 **Random oracle model.** When the birthday attack is analyzed, $h$ is modeled as a **random oracle**: a black box that returns the same value for a repeated query and a fresh uniform value from $\mathcal H$ for a new one.
 
@@ -238,6 +244,10 @@ The teacher walks through the picture for single-block $m$ and $m'$. The first t
 - It is **not a collision attack**. The teacher: no known way to use it against collision resistance. It is an indicator that MD hashes have special properties that can be exploited "in some contexts" when the hash is used inappropriately. *(Lecture 6, 00:09:57 to 00:10:38)*
 - It breaks the **secret-prefix MAC** $\mathrm{Tag}(k, m) = h(k \,\|\, m)$ even for a secure MD hash such as SHA-2. The key length is typically known and fixed, the message is chosen by the adversary. The adversary asks for the tag of some $m$, then outputs the new message $m \,\|\, p \,\|\, m'$ with the computed tag, without knowing $k$. Here $p$ is the padding that $h$ appends to $k \,\|\, m$, so that $k \,\|\, m \,\|\, p \,\|\, m'$ is the hashed string. $p$ depends only on the (known) length of $k \,\|\, m$. If $h$ were a sponge hash, this MAC would be secure. *(Lecture 6, 00:51:11 to 00:53:57; details are homework 2 and the [MACs page](/topics/06-macs/))*
 - Details such as the exact padding bytes for SHA-256 are not on the slides.
+
+Pick a secret and an appended string, and watch the attacker's chain, which never sees the secret, end in the same tag as the server's real chain.
+
+<LengthExtension client:visible />
 
 ## Sponge construction and SHA-3
 <ExamTag level="must" />

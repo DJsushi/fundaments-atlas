@@ -16,6 +16,8 @@
 	--sl-color-gray-6: #2c3037;
 	--sl-color-black: #15171b;
 	--sl-color-bg-sidebar: #111317;
+	/* widget panels: a step off the page, like the sidebar */
+	--atlas-panel: #1b1e23;
 	--sl-color-bg-nav: #15171b;
 	--sl-color-hairline: #2c3037;
 	--sl-color-hairline-light: #2c3037;
@@ -69,6 +71,7 @@
 	--sl-color-gray-7: #f6f4f0;
 	--sl-color-black: #fdfcfa;
 	--sl-color-bg-sidebar: #f6f4f0;
+	--atlas-panel: #f6f4f0;
 	--sl-color-bg-nav: #fdfcfa;
 	--sl-color-hairline: #e6e2da;
 	--sl-color-hairline-light: #e6e2da;

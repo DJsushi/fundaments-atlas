@@ -7,6 +7,7 @@ import ExamTag from '../../../components/ExamTag.astro';
 import ExamFocus from '../../../components/ExamFocus.astro';
 import FromLecture from '../../../components/FromLecture.astro';
 import PkCalculator from '../../../components/widgets/PkCalculator.tsx';
+import CurveExplorer from '../../../components/widgets/CurveExplorer.tsx';
 
 **TL;DR**
 
@@ -67,6 +68,10 @@ Each curve $E$ gives a group $(E, +)$, written additively. **Remember**: $\mathc
 - **Vertical line**: there is no third point, so the third intersection is $\mathcal O$, "the vertical direction". Hence $P + (-P) = \mathcal O$.
 
 Over $\mathbb F_p$ there are no tangents, so the same rule is just followed as formulae. The group is always **cyclic or bicyclic** (a product of two cyclic groups), so "not that far from being cyclic". *(Slide 9; Lecture 10, 01:01:36)*
+
+Drag the points in the first tab to watch the chord, tangent and vertical cases happen; the second tab shows the same curve as a scatter over $\mathbb F_p$ and walks through the multiples of a point.
+
+<CurveExplorer client:visible />
 
 <FromLecture source="Lecture 10" time="00:43:34">
 

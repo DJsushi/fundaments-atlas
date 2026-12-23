@@ -1,0 +1,69 @@
+.le {
+	margin-block: 1.5rem;
+	padding: 1rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.4rem;
+	background: var(--atlas-panel);
+	color: var(--sl-color-gray-1);
+	font-family: var(--sl-font);
+	font-size: 0.9rem;
+	line-height: 1.5;
+	max-width: 100%;
+	min-width: 0;
+}
+.le p { margin: 0; }
+.le .katex { white-space: nowrap; }
+.le code { font-family: var(--sl-font-mono); font-size: 0.85em; color: var(--sl-color-white); background: none; padding: 0; }
+.le-title { font-weight: 650; font-size: 1rem; color: var(--sl-color-white); }
+.le-dim { color: var(--sl-color-gray-2); font-size: 0.82rem; margin-top: 0.3rem !important; }
+.le-sub { font-weight: 600; color: var(--sl-color-white); margin-top: 1rem !important; margin-bottom: 0.35rem !important; }
+.le-read { margin-block: 0.4rem !important; }
+
+.le-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.8rem; }
+.le button {
+	font: inherit; font-size: 0.85rem; padding: 0.3rem 0.7rem; cursor: pointer;
+	color: var(--sl-color-white); background: var(--sl-color-black);
+	border: 1px solid var(--sl-color-gray-4); border-radius: 0.3rem;
+}
+.le button:hover { border-color: var(--sl-color-accent); }
+.le button[aria-pressed='true'] { border-color: var(--sl-color-accent); box-shadow: inset 0 0 0 1px var(--sl-color-accent); font-weight: 600; }
+.le button:focus-visible, .le input:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+
+.le-inputs { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: flex-end; }
+.le-field { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.le-field label { font-size: 0.82rem; font-weight: 500; color: var(--sl-color-white); }
+.le-field input[type='text'], .le-field input[type='password'] {
+	width: 9.5rem; max-width: 100%; padding: 0.3rem 0.5rem; font-family: var(--sl-font-mono); font-size: 0.85rem;
+	color: var(--sl-color-white); background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-4); border-radius: 0.3rem;
+}
+.le-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--sl-color-gray-1); }
+
+/* chain: one row per block */
+.le-chain { list-style: none; margin: 0; padding: 0 0 0 0.6rem; border-left: 2px solid var(--sl-color-gray-4); display: grid; gap: 0.3rem; }
+.le-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; min-width: 0; }
+.le-lab { width: 1.8rem; font-size: 0.78rem; color: var(--sl-color-gray-2); font-weight: 600; flex: none; }
+.le-start .le-lab { width: auto; }
+.le-cells { display: inline-flex; gap: 0.15rem; flex: none; }
+.le-cell {
+	display: inline-block; min-width: 1.5rem; padding: 0.05rem 0.2rem; text-align: center; box-sizing: border-box;
+	font-family: var(--sl-font-mono); font-size: 0.78rem; line-height: 1.4;
+	color: var(--sl-color-white); background: var(--sl-color-black);
+	border: 1px solid var(--sl-color-gray-4); border-radius: 0.2rem;
+}
+.le-secret { background: var(--sl-color-gray-5); border-style: solid; letter-spacing: 0.05em; }
+.le-pad { background: var(--box-amber-bg); color: var(--box-amber-ink); border: 1px dashed var(--box-amber-ink); }
+.le-ext { background: var(--box-blue-bg); color: var(--box-blue-ink); border: 1px solid var(--box-blue-ink); border-bottom-width: 3px; }
+.le-pub { border-color: var(--sl-color-gray-3); }
+.le-f { font-size: 0.78rem; color: var(--sl-color-gray-2); flex: none; }
+.le-state { font-family: var(--sl-font-mono); font-size: 0.8rem; padding: 0.05rem 0.4rem; border-radius: 0.2rem; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-white); display: inline-flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; align-items: center; }
+.le-state.is-masked { color: var(--sl-color-gray-2); border-style: dotted; letter-spacing: 0.05em; }
+.le-state.is-tag { border: 2px solid var(--box-green-ink); background: var(--box-green-bg); }
+.le-flag { font-family: var(--sl-font); font-size: 0.75rem; color: var(--box-green-ink); font-weight: 600; }
+.le-row.is-head .le-cells { opacity: 1; }
+
+.le-pad-row, .le-pad { margin-block: 0.3rem !important; }
+.le-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 0.5rem !important; font-size: 0.8rem; color: var(--sl-color-gray-2); }
+.le-legend .le-cell { margin-right: 0.2rem; }
+.le-verdict { margin-top: 0.8rem !important; padding: 0.5rem 0.7rem; border-left: 0.25rem solid var(--atlas-pen); background: var(--atlas-pen-soft); color: var(--sl-color-gray-1); }
+.le-verdict.is-yes { border-left-color: var(--box-green-ink); background: var(--box-green-bg); }
+.le-verdict b { color: var(--sl-color-white); }
