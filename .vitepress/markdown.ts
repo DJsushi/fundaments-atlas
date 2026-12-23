@@ -35,6 +35,8 @@ function renderInline(content: string, lead: string, trail: string, where: strin
 const BOXES: Record<string, { cls: string; name: string }> = {
   lecture: { cls: 'ga-box ga-lecture', name: 'From the lecture' },
   exam: { cls: 'ga-box ga-exam', name: 'What the exam expects' },
+  definition: { cls: 'ga-box ga-definition', name: 'Definition' },
+  pitfall: { cls: 'ga-box ga-pitfall', name: 'Pitfall' },
 }
 
 export function setupMarkdown(md: MarkdownIt) {
@@ -73,7 +75,7 @@ export function setupMarkdown(md: MarkdownIt) {
     return html ? html(tokens, idx, o, env, self) : t.content
   }
 
-  // ::: lecture Lecture 6, 00:43:05   and   ::: exam
+  // ::: lecture Lecture 6, 00:43:05   ::: exam   ::: definition PRG   ::: pitfall
   for (const [type, box] of Object.entries(BOXES)) {
     md.use(container as any, type, {
       validate: (params: string) => params.trim().split(/\s/)[0] === type,

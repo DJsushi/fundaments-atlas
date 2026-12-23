@@ -7,70 +7,165 @@ description: The discrete logarithm problem, cyclic groups and generators, choos
 
 **TL;DR**
 
-- The **discrete logarithm** of $y = b^k$ with respect to the base $b$ is the exponent $k$. Computing $b^k$ is easy (repeated squaring); finding $k$ from $y$ is believed to be hard in well-chosen groups.
-- How hard it is depends on the **size and structure of the subgroup $\langle b\rangle$**: it must be large, and its order must have a large prime factor (not smooth).
-- A cyclic group of order $m$ has $\varphi(m)$ generators, and $g$ is a generator iff $g^{m/p} \ne 1$ for every prime $p \mid m$. The teacher said to remember these facts.
-- **Diffie–Hellman** gives Alice and Bob a shared key $b^{\alpha\beta}$ from $b^\alpha$ and $b^\beta$. It is secure against passive eavesdroppers only: a **man in the middle** breaks it, so real deployments add signatures.
-- If the group order has small factors, a **small subgroup attack** recovers the secret exponent piece by piece and combines the pieces with the CRT. This is the idea behind homework 3.
+- Raising a number to a power is easy, even for huge exponents. Going back is the hard part: given $y = b^k$, find the exponent $k$. That exponent is the **discrete logarithm**. It is believed to be hard in well-chosen groups.
+- How hard it is depends on the group you use. The part of the group that the base $b$ reaches must be large, and its size must have at least one large prime factor (it must not be "smooth").
+- Which elements can reach the whole group? A cyclic group of order $m$ has $\varphi(m)$ such elements (generators). A simple test says whether $g$ is one. The teacher said to remember these facts.
+- **Diffie–Hellman** lets Alice and Bob agree on a shared secret over a public channel. It only protects against someone who listens. A **man in the middle**, who also changes messages, breaks it, so real systems add signatures.
+- If the group order has small factors, a **small subgroup attack** learns the secret exponent in small pieces and glues the pieces together with the CRT. This is the idea behind homework 3.
 
 ::: exam
 
-- The teacher said of the facts about generators (number of generators, how to test one): "it's important to remember the facts here". *(Lecture 9, 01:27:40)* The teacher also said the next worksheet has exercises in this style of reasoning, i.e. [worksheet 8](/exam/worksheets/ws8), assignments 1 and 2. *(Lecture 9, 01:27:34)*
-- Homework 3 is an attack on elliptic-curve Diffie–Hellman over a wrongly chosen curve; the attack is the small subgroup attack, and the exam has one question that replays the homeworks. Read the [homeworks page](/exam/homeworks) and the section on this attack below. *(Lecture 10, 01:04:13 and 01:28:26; Lecture 4, 01:39:47)*
-- The slides on Diffie–Hellman and the man-in-the-middle attack are short and the teacher called the discrete-log part "quite fast". Know the protocol, why both parties get the same key, and why an active adversary wins. *(Lecture 10, 00:19:23)*
-- No remark about memorizing algorithms: baby-step giant-step was not even described ("look it up"). Know that it exists, what it costs, and what it implies for the group size. *(Lecture 9, 01:30:15)*
-- No exam remark mentions ElGamal, CDH or DDH, and the slides do not contain them (the teacher mentioned the Diffie–Hellman problem once, at Lecture 10, 00:06:31). They appear below only as background.
+- The teacher said of the facts about generators (how many there are, how to test one): <span class="lec" tabindex="0" data-t="Lecture 9, 01:27:40">"it's important to remember the facts here"</span>. The teacher also said <span class="lec" tabindex="0" data-t="Lecture 9, 01:27:34">the next worksheet has exercises in this style of reasoning</span>, i.e. [worksheet 8](/exam/worksheets/ws8), assignments 1 and 2.
+- Homework 3 is an attack on elliptic-curve Diffie–Hellman over a wrongly chosen curve. The attack is the small subgroup attack, and <span class="lec" tabindex="0" data-t="Lecture 4, 01:39:47">the exam has one question that replays the homeworks</span>. Read the [homeworks page](/exam/homeworks) and the section on this attack below.
+- The slides on Diffie–Hellman and the man-in-the-middle attack are short, and the teacher called <span class="lec" tabindex="0" data-t="Lecture 10, 00:19:23">the discrete-log part "quite fast"</span>. Know the protocol, why both parties get the same key, and why an active adversary wins.
+- There is no remark about memorizing algorithms. <span class="lec" tabindex="0" data-t="Lecture 9, 01:30:15">Baby-step giant-step was not even described ("look it up")</span>. Know that it exists, what it costs, and what it implies for the group size.
+- No exam remark mentions ElGamal, CDH or DDH, and the slides do not contain them. The teacher <span class="lec" tabindex="0" data-t="Lecture 10, 00:06:31">mentioned the Diffie–Hellman problem once</span>. They appear below only as background.
 
 :::
 
 ## The discrete logarithm
 <span class="exam-tag must">Must know</span>
 
-Let $G$ be a finite group written multiplicatively, $b \in G$, and $k \in \{0, \dots, \operatorname{ord}(b) - 1\}$. For $y = b^k$ the number $k$ is the **discrete logarithm** of $y$ with respect to the base $b$, written $k = \operatorname{dlog}^G_b(y)$. For proper choices of $G$ and $b$ it is believed to be difficult to compute $k$ given $G$, $|G|$, $b$ and $y$. The slides also write $\langle b \rangle = \{1, b, b^2, \dots, b^{\operatorname{ord}(b)-1}\}$ for the **subgroup generated by $b$**; it is itself a group, and the difficulty of the problem is determined by its size and its algebraic structure.
+Public-key cryptography needs a "one-way" operation: easy to do, hard to undo. Raising to a power gives one, if you do it in the right setting. This section defines the hard problem, and the later sections build key exchange on it.
 
-**Example in $\mathbb Z_7^\times$.** The powers of $2$ are $2, 4, 1$, so $\langle 2\rangle$ has 3 elements, a subgroup of the 6-element group. The powers of $3$ are $3, 2, 6, 4, 5, 1$: all of $\mathbb Z_7^\times$, so $3$ generates the whole group.
+The idea: start from a base $b$ and compute its powers $b, b^2, b^3, \dots$ in a finite group $G$. Anyone can compute $b^k$ quickly by repeated squaring. To go back, from $y = b^k$ to $k$, there is no known shortcut in a good group.
+
+A small example in $\mathbb Z_7^\times$ (the numbers $1,\dots,6$ with multiplication mod 7). The powers of $3$ are $3, 2, 6, 4, 5, 1$. So $3^4 = 4$, which means $\operatorname{dlog}_3(4) = 4$. For a group this small you can just read the answer off the list. With 3000-bit numbers you cannot.
+
+::: definition Discrete logarithm
+
+Let $G$ be a finite group written multiplicatively, let $b \in G$, and let $k \in \{0, \dots, \operatorname{ord}(b) - 1\}$. For $y = b^k$, the number $k$ is the **discrete logarithm** of $y$ with respect to the base $b$. It is written $k = \operatorname{dlog}^G_b(y)$.
+
+For proper choices of $G$ and $b$ it is believed to be difficult to compute $k$ given $G$, $|G|$, $b$ and $y$.
+
+The slides also write $\langle b \rangle = \{1, b, b^2, \dots, b^{\operatorname{ord}(b)-1}\}$ for the **subgroup generated by $b$**: all the powers of $b$. It is itself a group.
+
+:::
+
+What this means: the discrete log is only as hard as the group lets it be. The difficulty is determined by the size and the algebraic structure of $\langle b\rangle$.
+
+**Example.** Take $\mathbb Z_7^\times$ again. The powers of $2$ are $2, 4, 1$, so $\langle 2\rangle$ has 3 elements. It is a subgroup of the 6-element group. The powers of $3$ are $3, 2, 6, 4, 5, 1$. That is all of $\mathbb Z_7^\times$, so $3$ generates the whole group.
+
+::: pitfall
+
+The base matters. A base that generates only a small subgroup is easy to brute-force: the answer $k$ is one of very few possibilities. Always ask how large $\langle b\rangle$ is, not only how large $G$ is.
+
+:::
 
 ::: lecture Lecture 9, 01:08:04
 
-Why is DL hard in a finite group when it is easy for plain integers? For integers you square the base repeatedly, $b, b^2, b^4, b^8, \dots$, until you pass $y$, and then binary-search the exponent. This works because integers are **ordered**: powers only grow. In modular arithmetic $b^8$ can wrap around the modulus and come out smaller than $b^4$, and a general group has no ordering at all. The naive baseline is brute force: try $b, b^2, b^3, \dots$ (01:11:16). The teacher's takeaway: the base matters, since a base that generates a small subgroup is easy to brute-force (01:17:25), and "the difficulty ... is determined by the size, but not only by the size" but by the algebraic structure of $\langle b\rangle$ (01:17:50).
+Why is DL hard in a finite group when it is easy for plain integers? For integers you square the base repeatedly, $b, b^2, b^4, b^8, \dots$, until you pass $y$, and then binary-search the exponent. This works because integers are **ordered**: powers only grow.
+
+In modular arithmetic the powers wrap around. In $\mathbb Z_7$ with $b = 3$: $3^4 = 4$ but $3^8 = 2$, so a higher power came out smaller. A general group has no ordering at all.
+
+The naive baseline is <span class="lec" tabindex="0" data-t="Lecture 9, 01:11:16">brute force: try $b, b^2, b^3, \dots$</span>. The teacher's takeaway: <span class="lec" tabindex="0" data-t="Lecture 9, 01:17:25">the base matters</span>, since a base that generates a small subgroup is easy to brute-force. And <span class="lec" tabindex="0" data-t="Lecture 9, 01:17:50">"the difficulty ... is determined by the size, but not only by the size"</span> but by the algebraic structure of $\langle b\rangle$.
 
 :::
 
 ## Cyclic groups and generators
 <span class="exam-tag must">Must know</span>
 
-A group $G$ is **cyclic** if some element $b$ (a **generator**) has $G = \{b^n \mid n \in \mathbb N\}$. The name comes from the cycle $b, b^2, \dots, b^{\operatorname{ord}(b)} = 1$ that covers all elements. The slides state three facts:
+The problem: for Diffie–Hellman we want a base whose powers reach every element of the group, so that nothing is lost. We need to know which elements do that, how many there are, and how to recognize one.
 
-1. For every prime $p$, the group $\mathbb Z_p^\times$ is cyclic. (Most other $\mathbb Z_N^\times$ and many elliptic-curve groups are not; then one works in a cyclic subgroup given by a generator, and the slides assume from here on that $G$ already is that cyclic group.)
-2. A cyclic group of order $m$ has exactly $\varphi(m)$ generators, so a random element is a generator with probability $\varphi(m)/m$.
-3. Given the prime factorization of $m$, one can efficiently find a generator (Handbook of Applied Cryptography, Algorithm 4.80). In practice: sample a random element and test it, since generators are plentiful.
+The idea: in some groups a single element $b$ goes around a cycle $b, b^2, \dots, b^{\operatorname{ord}(b)} = 1$ and visits every element on the way. Such a group is **cyclic**, and $b$ is a **generator**. In $\mathbb Z_7^\times$ the element $3$ is a generator and $2$ is not (it only visits three elements).
 
-The **test** is the content of worksheet 8, assignment 2: $g$ generates $G$ of order $m$ if and only if $g^{m/p} \neq 1$ for every prime divisor $p$ of $m$. Example in $\mathbb Z_7^\times$, $m = 6 = 2\cdot 3$: for $g = 3$, $3^{3} = 6 \ne 1$ and $3^2 = 2 \ne 1$, a generator; for $g = 2$, $2^3 = 1$, not a generator. There are $\varphi(6) = 2$ generators, namely $3$ and $5$.
+::: definition Cyclic group and generator
 
-Why the test works, as in the worksheet solution: the order of $g$ divides $m$. If $\operatorname{ord}(g) = d < m$, pick a prime $p$ dividing $m/d$; then $d \mid m/p$ and $g^{m/p} = 1$. Conversely a generator has order $m$, and $m/p < m$, so $g^{m/p} \ne 1$.
+A group $G$ is **cyclic** if some element $b$ has $G = \{b^n \mid n \in \mathbb N\}$. Such an element $b$ is called a **generator**.
 
-Worksheet 8, assignment 1 adds how to get all generators from one: if $b$ generates $G$ of order $m$, then $\operatorname{ord}(b^k) = m/\gcd(k, m)$, so $b^k$ is a generator iff $\gcd(k, m) = 1$. This is where $\varphi(m)$ comes from.
+:::
+
+The slides state three facts.
+
+::: definition Facts 1 to 3
+
+1. For every prime $p$, the group $\mathbb Z_p^\times$ is cyclic.
+2. A cyclic group of order $m$ has exactly $\varphi(m)$ generators. So a random element is a generator with probability $\varphi(m)/m$.
+3. Given the prime factorization of $m$, one can efficiently find a generator (Handbook of Applied Cryptography, Algorithm 4.80).
+
+:::
+
+What this means:
+
+- Fact 1: many other groups are not cyclic (most $\mathbb Z_N^\times$, many elliptic-curve groups). Then one works in a cyclic subgroup given by a generator. From here on, the slides assume that $G$ already is that cyclic group.
+- Fact 2: generators are plentiful. For $\mathbb Z_7^\times$, $m = 6$ and $\varphi(6) = 2$, and the two generators are $3$ and $5$.
+- Fact 3: in practice you sample a random element and test it.
+
+### The generator test
+
+How do you test an element? You do not need to compute all its powers. Knowing the prime factors of $m$ is enough.
+
+::: definition Generator test (worksheet 8, assignment 2)
+
+An element $g$ generates a cyclic group $G$ of order $m$ if and only if
+$$
+g^{m/p} \neq 1 \quad\text{for every prime divisor } p \text{ of } m .
+$$
+
+:::
+
+**Example** in $\mathbb Z_7^\times$, $m = 6 = 2\cdot 3$, so the tests are $g^{6/2} = g^3$ and $g^{6/3} = g^2$.
+
+- For $g = 3$: $3^{3} = 6 \ne 1$ and $3^2 = 2 \ne 1$. Both tests pass, so $3$ is a generator.
+- For $g = 2$: $2^3 = 1$. One test fails, so $2$ is not a generator.
+
+Why the test works, as in the worksheet solution. The order of $g$ divides $m$. Suppose $\operatorname{ord}(g) = d < m$. Pick a prime $p$ dividing $m/d$. Then $d \mid m/p$, so $g^{m/p} = 1$ and the test catches $g$. Conversely, a generator has order $m$, and $m/p < m$, so $g^{m/p} \ne 1$.
+
+### All generators from one
+
+Worksheet 8, assignment 1: if $b$ generates $G$ of order $m$, then $\operatorname{ord}(b^k) = m/\gcd(k, m)$. So $b^k$ is a generator if and only if $\gcd(k, m) = 1$. This is where $\varphi(m)$ comes from: it counts the $k$ in $1,\dots,m$ with $\gcd(k,m) = 1$.
+
+In $\mathbb Z_7^\times$ with $b = 3$ and $m = 6$: the numbers $k \in \{1, 5\}$ are coprime to 6, so $3^1 = 3$ and $3^5 = 5$ are the generators. The element $3^2 = 2$ has $\gcd(2,6) = 2$ and order $6/2 = 3$, matching the earlier list.
+
+::: pitfall
+
+The test needs the prime factors of $m$. Without the factorization of the group order you cannot run it. Also note that it is a test on *every* prime divisor: passing it for some primes is not enough ($2^2 = 4 \ne 1$ passes the test for $p=3$, but $2$ is no generator).
+
+:::
 
 ::: lecture Lecture 9, 01:26:12
 
-How the generator test works in words: if you know the factorization of the group order, raise $x$ to the power (order divided by each prime factor) and check against the neutral element; if any check hits it, reject. Showing that "all tests negative" implies a generator is the harder direction, and the teacher pointed to the worksheet for that (01:27:34). "So the facts, for you, it's important to remember the facts here" (01:27:40). The teacher added that algebra systems do this for you with a library function (01:26:02).
+How the generator test works in words: if you know the factorization of the group order, raise $x$ to the power (order divided by each prime factor) and check against the neutral element. If any check hits it, reject.
+
+Showing that "all tests negative" implies a generator is the harder direction, and the teacher pointed to <span class="lec" tabindex="0" data-t="Lecture 9, 01:27:34">the worksheet for that</span>. <span class="lec" tabindex="0" data-t="Lecture 9, 01:27:40">"So the facts, for you, it's important to remember the facts here"</span>. The teacher added that <span class="lec" tabindex="0" data-t="Lecture 9, 01:26:02">algebra systems do this for you with a library function</span>.
 
 :::
 
 ## Choosing the group
 <span class="exam-tag must">Must know</span>
 
-The slides list what a "proper choice" of $G$ and $b$ needs:
+The problem: "DL is hard" is false for many groups. A bad choice makes it easy. The slides list what a "proper choice" of $G$ and $b$ needs.
 
-- **$|G|$ large**, to stop brute force and also the **baby-step giant-step** algorithm. That algorithm works in any cyclic group and costs about $\sqrt{|G|}$ operations, so it is the baseline any group must survive: a group of order $2^{256}$ gives at most $2^{128}$ security.
-- **Efficient group operation**, so that honest parties can compute.
-- **$|G|$ not smooth**: its largest prime factor must be large. The Pohlig–Hellman and Pollard $\rho$ algorithms run in time dominated by a term exponential in the bit size of the largest prime factor of $|G|$.
+The idea: each requirement blocks one known attack. The attacks use either the size of the group or the factors of its order. Before the list, two words.
+
+- A number is **smooth** if all its prime factors are small. For example $1008 = 2^4 \cdot 3^2 \cdot 7$ is smooth. By contrast $1018 = 2 \cdot 509$ has the large prime factor $509$.
+- **Brute force** means trying every exponent. With $N$ elements it costs about $N$ steps.
+
+::: definition Proper choice of $G$ and $b$
+
+- **$|G|$ is large**, to stop brute force and also the **baby-step giant-step** algorithm. That algorithm works in any cyclic group and costs about $\sqrt{|G|}$ operations.
+- **The group operation is efficient**, so that honest parties can compute.
+- **$|G|$ is not smooth**: its largest prime factor is large. The Pohlig–Hellman and Pollard $\rho$ algorithms run in time dominated by a term exponential in the bit size of the largest prime factor of $|G|$.
+
+:::
+
+What this means: baby-step giant-step is the baseline every group must survive. A group of order $2^{256}$ gives at most $2^{128}$ security, because $\sqrt{2^{256}} = 2^{128}$. A smooth order is dangerous even if the group is huge, because the attacks above only work as hard as the largest prime factor.
 
 Typical choices: $\mathbb Z_p^\times$ for a large prime $p$ with $p - 1$ not smooth, or a group of an elliptic curve (see [elliptic curves](/topics/11-elliptic-curves)).
 
+::: pitfall
+
+Do not read "the group is huge" as "DL is hard". A group of order $2^{256}$ that is a product of tiny primes is weak. A large size and a large prime factor are two separate requirements.
+
+:::
+
 ::: lecture Lecture 9, 01:31:25
 
-The Pohlig–Hellman and Pollard $\rho$ families resemble the factoring algorithms (Pollard $p-1$, Pollard $\rho$ for RSA) on purpose: "the algorithms are exploiting the same underlying ideas" (01:32:15). For $\mathbb Z_p^\times$ the recommendation for $p$ is about 3072 bits (01:33:42), while elliptic curves need only a couple of hundred bits (01:35:10). Lecture 10 gives the reason: $\mathbb Z_p^\times$ also admits sub-exponential attacks, so the slides' "index calculus / number field sieve" is what forces the bigger numbers, and curves resist them (Lecture 10, 00:14:06). The transcript there reads "there are no sub-exponential algorithms ... in $\mathbb Z_p$ multiplicative", but the next sentences ("not practical, but ... better than brute force") and slide 9 say the opposite: such algorithms exist for $\mathbb Z_p^\times$ and not for curves. The negation was most likely lost in speech or transcription; this page follows the slide.
+The Pohlig–Hellman and Pollard $\rho$ families resemble the factoring algorithms (Pollard $p-1$, Pollard $\rho$ for RSA) on purpose: <span class="lec" tabindex="0" data-t="Lecture 9, 01:32:15">"the algorithms are exploiting the same underlying ideas"</span>.
+
+For $\mathbb Z_p^\times$ the recommendation for $p$ is <span class="lec" tabindex="0" data-t="Lecture 9, 01:33:42">about 3072 bits</span>, while <span class="lec" tabindex="0" data-t="Lecture 9, 01:35:10">elliptic curves need only a couple of hundred bits</span>. Lecture 10 gives the reason: $\mathbb Z_p^\times$ also admits sub-exponential attacks, so the slides' "index calculus / number field sieve" is what forces the bigger numbers, and curves resist them (<span class="lec" tabindex="0" data-t="Lecture 10, 00:14:06">Lecture 10</span>).
+
+The transcript there reads "there are no sub-exponential algorithms ... in $\mathbb Z_p$ multiplicative", but the next sentences ("not practical, but ... better than brute force") and slide 9 say the opposite: such algorithms exist for $\mathbb Z_p^\times$ and not for curves. The negation was most likely lost in speech or transcription. This page follows the slide.
 
 :::
 
@@ -78,97 +173,172 @@ The Pohlig–Hellman and Pollard $\rho$ families resemble the factoring algorith
 ### Random self-reducibility
 <span class="exam-tag idea">Know the idea</span>
 
-If an algorithm computes $\operatorname{dlog}^G_b(x)$ efficiently for a non-negligible fraction of the inputs $x$, then there is an efficient algorithm for **all** $x \in G$: an average instance is about as hard as the worst case. The teacher contrasted this with NP-complete problems like SAT, where random instances can be easy for SAT solvers, so one must carefully hunt for hard instances. For DL, "either you choose a good group, then the discrete logarithm is uniformly hard, or you choose a bad group and then it is uniformly easy" (Lecture 10, 00:17:55 and 00:18:34); what matters is the group, not particular numbers.
+The problem: could a group be hard for some inputs and easy for others, so that you could just avoid the bad inputs? The answer is no, and this is why one does not hunt for "lucky" numbers.
+
+The idea: if you can solve an average instance, you can solve every instance. Roughly, you can "re-randomize" any instance into a random-looking one, solve that, and translate the answer back.
+
+::: definition Random self-reducibility
+
+If an algorithm computes $\operatorname{dlog}^G_b(x)$ efficiently for a non-negligible fraction of the inputs $x$, then there is an efficient algorithm for **all** $x \in G$.
+
+:::
+
+What this means: an average instance is about as hard as the worst case. The teacher contrasted this with NP-complete problems like SAT, where random instances can be easy for SAT solvers, so one must carefully hunt for hard instances. For DL, <span class="lec" tabindex="0" data-t="Lecture 10, 00:18:34">"either you choose a good group, then the discrete logarithm is uniformly hard, or you choose a bad group and then it is uniformly easy"</span>. What matters is the group, not particular numbers (<span class="lec" tabindex="0" data-t="Lecture 10, 00:17:55">Lecture 10</span>).
 
 ## Diffie–Hellman key exchange
 <span class="exam-tag must">Must know</span>
 
-The oldest public-key method for establishing a shared symmetric key.
+The problem: Alice and Bob have never met and share no secret, but they want a shared symmetric key. They can only talk over a channel that everyone can read.
 
-**Setup (public, can be agreed over an insecure channel).** A cyclic group $G$ of order $|G|$, a generator $b$, and a fixed way to turn group elements into symmetric keys (the teacher: by hashing).
+The idea: each picks a secret exponent and sends the matching power of $b$. Powers commute, so each side can combine its own secret with the other's message and land on the same value. An eavesdropper who sees only the two powers would have to undo a discrete log to get there. It is the oldest public-key method for this job.
+
+::: definition Diffie–Hellman key exchange
+
+**Setup** (public, can be agreed over an insecure channel). A cyclic group $G$ of order $|G|$, a generator $b$, and a fixed way to turn group elements into symmetric keys (the teacher: by hashing).
 
 **Exchange.**
 
-1. Alice samples $\alpha \in \{1, \dots, |G|-1\}$ and sends $m_{\text{Alice}} = b^\alpha$ (keeping $\alpha$ secret).
-2. Bob samples $\beta \in \{1, \dots, |G|-1\}$ and sends $m_{\text{Bob}} = b^\beta$ (keeping $\beta$ secret).
+1. Alice samples $\alpha \in \{1, \dots, |G|-1\}$ and sends $m_{\text{Alice}} = b^\alpha$. She keeps $\alpha$ secret.
+2. Bob samples $\beta \in \{1, \dots, |G|-1\}$ and sends $m_{\text{Bob}} = b^\beta$. He keeps $\beta$ secret.
 
-**Key derivation.** Alice computes $k_{\text{Alice}} = m_{\text{Bob}}^{\alpha}$, Bob computes $k_{\text{Bob}} = m_{\text{Alice}}^{\beta}$. Then
-
+**Key derivation.** Alice computes $k_{\text{Alice}} = m_{\text{Bob}}^{\alpha}$. Bob computes $k_{\text{Bob}} = m_{\text{Alice}}^{\beta}$. Then
 $$
 k_{\text{Alice}} = (b^\beta)^\alpha = b^{\alpha\beta} = (b^\alpha)^\beta = k_{\text{Bob}}.
 $$
 
-**Worked example** in $\mathbb Z_{23}^\times$ with $b = 5$ (a generator): $\alpha = 6$, $\beta = 15$. Alice sends $5^6 \bmod 23 = 8$, Bob sends $5^{15} \bmod 23 = 19$. Alice computes $19^6 \bmod 23 = 2$, Bob computes $8^{15} \bmod 23 = 2$. The shared element is $2$.
+:::
+
+**Worked example** in $\mathbb Z_{23}^\times$ with $b = 5$ (a generator), $\alpha = 6$, $\beta = 15$.
+
+| step | Alice | Bob |
+|---|---|---|
+| sends | $5^6 \bmod 23 = 8$ | $5^{15} \bmod 23 = 19$ |
+| computes | $19^6 \bmod 23 = 2$ | $8^{15} \bmod 23 = 2$ |
+
+Both end with the group element $2$. An eavesdropper sees $8$ and $19$ only. For a prime this small the eavesdropper could find $\alpha$ by trying all exponents ($5^6 = 8$). With a prime of 3000 bits, that is out of reach.
 
 The calculator below runs the same example by default, shows the repeated-squaring steps, tells you whether $b$ is a generator, and brute-forces $\alpha$ for such a small $p$ to show why real parameters are large. Try a non-generator base (e.g. $b = 2$ with $p = 23$ is a generator of a subgroup of order 11) and see the key space shrink.
 
 <PkCalculator mode="dh" />
 
-::: lecture Lecture 10, 00:02:40
+What this means for security: DH is secure against **passive** adversaries (those who only observe the wire), provided the Diffie–Hellman problem is hard. Recovering the key from the transcript is at most as hard as computing a discrete logarithm: anyone who can compute $\alpha$ from $b^\alpha$ can compute the key. That the converse need not hold (CDH versus DL) is exactly why the Diffie–Hellman problem is stated separately; see the background section below.
 
-An eavesdropper sees only $b^\alpha$ and $b^\beta$. She cannot use the group operation on them, since that gives $b^{\alpha+\beta}$, not the key $b^{\alpha\beta}$ (00:06:11). Even Bob cannot recover $\alpha$ from $b^\alpha$ (00:03:50). The security of this is formalized as the **Diffie–Hellman problem**: from $b^\alpha$ and $b^\beta$, derive $b^{\alpha\beta}$; there are arguments why it appears difficult (00:06:31). Alice and Bob end up with an element of the group, "somehow transported by hashing into the symmetric key" (00:02:40).
+::: pitfall
+
+The shared value is a group element, not yet a key. Both sides still turn it into a symmetric key by a fixed method, which the teacher said is hashing.
 
 :::
 
-DH is secure against **passive** adversaries (those who only observe the wire), provided the Diffie–Hellman problem is hard. Recovering the key from the transcript is at most as hard as computing a discrete logarithm: anyone who can compute $\alpha$ from $b^\alpha$ can compute the key. That the converse need not hold (CDH versus DL) is exactly why the Diffie–Hellman problem is stated separately; see the background section below.
+::: lecture Lecture 10, 00:02:40
+
+An eavesdropper sees only $b^\alpha$ and $b^\beta$. She cannot use the group operation on them, since that gives $b^{\alpha+\beta}$, not the key $b^{\alpha\beta}$ (<span class="lec" tabindex="0" data-t="Lecture 10, 00:06:11">Lecture 10</span>). Even <span class="lec" tabindex="0" data-t="Lecture 10, 00:03:50">Bob cannot recover $\alpha$ from $b^\alpha$</span>.
+
+The security of this is formalized as the **Diffie–Hellman problem**: from $b^\alpha$ and $b^\beta$, derive $b^{\alpha\beta}$. There are arguments why it appears difficult (<span class="lec" tabindex="0" data-t="Lecture 10, 00:06:31">Lecture 10</span>). Alice and Bob end up with an element of the group, <span class="lec" tabindex="0" data-t="Lecture 10, 00:02:40">"somehow transported by hashing into the symmetric key"</span>.
+
+:::
 
 ## Man-in-the-middle attack
 <span class="exam-tag must">Must know</span>
 
-DH has no authentication, so it falls to an **active** adversary who can modify messages. The adversary $E$ sits on the wire and picks its own exponents $\alpha', \beta'$:
+The problem: the exchange above has no authentication. Alice cannot tell whether $b^\beta$ really came from Bob. An **active** adversary, who can modify messages, exploits this.
 
-1. Alice sends $b^\alpha$; $E$ drops it and sends $b^{\alpha'}$ to Bob.
-2. Bob sends $b^\beta$; $E$ drops it and sends $b^{\beta'}$ to Alice.
+The idea: the adversary $E$ sits on the wire and runs two separate DH exchanges, one with Alice and one with Bob. Each victim believes it talks to the other.
+
+The adversary picks its own exponents $\alpha', \beta'$:
+
+1. Alice sends $b^\alpha$. $E$ drops it and sends $b^{\alpha'}$ to Bob.
+2. Bob sends $b^\beta$. $E$ drops it and sends $b^{\beta'}$ to Alice.
 3. Alice computes $k_{\text{Alice}} = (b^{\beta'})^{\alpha}$. Bob computes $k_{\text{Bob}} = (b^{\alpha'})^{\beta}$.
 
-The two keys differ, but each party believes it shares its key with the other. $E$ knows $b^\alpha$ and $\beta'$, so it computes $(b^\alpha)^{\beta'} = k_{\text{Alice}}$; likewise $(b^\beta)^{\alpha'} = k_{\text{Bob}}$. He then decrypts everything from Alice, reads it, re-encrypts it under Bob's key and relays it, and neither side notices.
+The two keys differ, but each party believes it shares its key with the other. $E$ knows $b^\alpha$ and $\beta'$, so it computes $(b^\alpha)^{\beta'} = k_{\text{Alice}}$. Likewise $(b^\beta)^{\alpha'} = k_{\text{Bob}}$. It then decrypts everything from Alice, reads it, re-encrypts it under Bob's key and relays it, and neither side notices.
+
+**Example.** Same numbers as before ($p = 23$, $b = 5$, $\alpha = 6$, $\beta = 15$), and $E$ picks $\alpha' = 3$, $\beta' = 5$. Then:
+
+- $E$ sends $5^3 = 10$ to Bob and $5^5 = 20$ to Alice.
+- Alice's key is $20^6 = 16$. $E$ gets the same from the intercepted $8 = 5^6$: $8^5 = 16$.
+- Bob's key is $10^{15} = 5$. $E$ gets the same from the intercepted $19 = 5^{15}$: $19^3 = 5$.
+
+The keys $16$ and $5$ differ, yet $E$ knows both.
+
+::: pitfall
+
+The attack never solves a discrete logarithm. A perfectly hard DL does not help, because the weakness is missing authentication, not the group.
+
+:::
 
 ::: lecture Lecture 10, 00:09:35
 
-The attack works because "they did not do any other communications with the other party, so they believe that the other party derived the same key" (00:09:35). We so far know only symmetric tools against tampering (MAC, authenticated encryption), but those need a key already shared. The public-key fix is to authenticate the exchanged values with **digital signatures**, which is what is done in practice (00:11:47); the slides name the **station-to-station (STS)** protocol. Signatures are the next lecture ([digital signatures](/topics/12-digital-signatures)).
+The attack works because <span class="lec" tabindex="0" data-t="Lecture 10, 00:09:35">"they did not do any other communications with the other party, so they believe that the other party derived the same key"</span>. We so far know only symmetric tools against tampering (MAC, authenticated encryption), but those need a key already shared.
+
+The public-key fix is to authenticate the exchanged values with <span class="lec" tabindex="0" data-t="Lecture 10, 00:11:47">**digital signatures**, which is what is done in practice</span>. The slides name the **station-to-station (STS)** protocol. Signatures are the next lecture ([digital signatures](/topics/12-digital-signatures)).
 
 :::
 
 ## Background not on the slides: CDH, DDH and ElGamal
 <span class="exam-tag idea">Know the idea</span>
 
-Standard textbook material, kept short. Checked: the slides `09_dl` and `10_ecc`, worksheet 8, `pk_security_notes` and lectures 9–10 do not define CDH, DDH or ElGamal; the only related remark is the teacher naming the Diffie–Hellman problem (Lecture 10, 00:06:31).
+This is standard textbook material, kept short. Checked: the slides `09_dl` and `10_ecc`, worksheet 8, `pk_security_notes` and lectures 9–10 do not define CDH, DDH or ElGamal. The only related remark is the teacher naming the Diffie–Hellman problem.
 
-The teacher's "Diffie–Hellman problem" is usually split into two. With $b^\alpha, b^\beta$ given:
+The problem: "the Diffie–Hellman problem" can be asked in two different ways, and they differ in strength. The teacher's version is usually split into two. With $b^\alpha, b^\beta$ given:
 
 - **CDH (computational Diffie–Hellman):** compute $b^{\alpha\beta}$.
-- **DDH (decisional Diffie–Hellman):** distinguish $b^{\alpha\beta}$ from $b^\gamma$ for a random $\gamma$.
+- **DDH (decisional Diffie–Hellman):** tell $b^{\alpha\beta}$ apart from $b^\gamma$ for a random $\gamma$.
 
-Solving DL solves CDH (find $\alpha$, compute $(b^\beta)^\alpha$), and solving CDH solves DDH, so $\text{DL} \ge \text{CDH} \ge \text{DDH}$ in difficulty. DDH can be easy in a group where DL is still hard. DH key derivation is secure for passive adversaries because of CDH, and the hash step (or DDH) is what makes the derived key look random.
+Solving DL solves CDH (find $\alpha$, compute $(b^\beta)^\alpha$), and solving CDH solves DDH. So $\text{DL} \ge \text{CDH} \ge \text{DDH}$ in difficulty: DDH is the easiest of the three problems, which makes the assumption that it is hard the strongest. DDH can be easy in a group where DL is still hard. DH key derivation is secure for passive adversaries because of CDH, and the hash step (or DDH) is what makes the derived key look random.
 
-**ElGamal** turns DH into public-key encryption: the receiver's public key is $y = b^\beta$ with secret $\beta$. To encrypt $m \in G$ the sender picks a fresh $\alpha$, sends $(b^\alpha,\ m \cdot y^\alpha)$; the receiver computes $(b^\alpha)^\beta = y^\alpha$ and divides it out. A fresh $\alpha$ for every message makes the encryption probabilistic, in line with the earlier point that a deterministic cipher cannot be CPA secure. The slides do not cover it, and the teacher said the public-key security definitions are left to the reading material (Lecture 9, 00:43:40).
+**ElGamal** turns DH into public-key encryption. The receiver's public key is $y = b^\beta$ with secret $\beta$. To encrypt $m \in G$ the sender picks a fresh $\alpha$ and sends $(b^\alpha,\ m \cdot y^\alpha)$. The receiver computes $(b^\alpha)^\beta = y^\alpha$ and divides it out. A fresh $\alpha$ for every message makes the encryption probabilistic, in line with the earlier point that a deterministic cipher cannot be CPA secure.
+
+**Example** in $\mathbb Z_{23}^\times$, $b = 5$, secret $\beta = 15$, public key $y = 19$. To send $m = 7$ with $\alpha = 6$: the sender computes $b^\alpha = 8$ and $m \cdot y^\alpha = 7 \cdot 19^6 = 7 \cdot 2 = 14$, and sends $(8, 14)$. The receiver computes $8^{15} = 2$ and divides: $14 / 2 = 7$.
+
+The slides do not cover ElGamal, and the teacher said <span class="lec" tabindex="0" data-t="Lecture 9, 00:43:40">the public-key security definitions are left to the reading material</span>.
 
 ## Small subgroup attack
 <span class="exam-tag must">Must know</span>
 
-The slides list it, under implementation-specific attacks on elliptic curves, as the attack that "applies when the curve has a composite order; mitigated by cofactor validation". The teacher said it is not specific to elliptic curves but works in arbitrary groups of this shape, and that the full attack description comes with homework 3 (Lecture 10, 01:28:26 and 01:28:49).
+The problem: if the group order has small factors, an attacker can learn the secret exponent in small pieces, without solving a hard DL.
+
+The idea: if the order of the group is a product of small numbers, the group contains small subgroups. The attacker sends Bob a message that lives in a small subgroup. Then Bob's answer can only take a few values, and the attacker learns a little about Bob's secret $k$ from each such query. Enough little pieces, glued together, reveal all of $k$.
+
+The slides list it, under implementation-specific attacks on elliptic curves, as the attack that "applies when the curve has a composite order; mitigated by cofactor validation". The teacher said it is <span class="lec" tabindex="0" data-t="Lecture 10, 01:28:26">not specific to elliptic curves but works in arbitrary groups of this shape</span>, and that <span class="lec" tabindex="0" data-t="Lecture 10, 01:28:49">the full attack description comes with homework 3</span>.
+
+**Toy example** (this page's own, with a tiny group). Work in $\mathbb Z_{31}^\times$, which has order $30 = 2 \cdot 3 \cdot 5$. Bob's secret exponent is $k = 17$, and the attacker does not know it. Bob, careless, raises whatever he receives to the power $k$.
+
+1. The attacker sends $P = 2$. Since $2^5 = 32 = 1$, the element $2$ has order $5$, so $2^{17} = 2^{17 \bmod 5} = 2^2 = 4$. The attacker sees $4$ (or something that depends on it) and tries $2^j$ for $j = 0,\dots,4$: $1, 2, 4, 8, 16$. The match is $j = 2$, so $k \equiv 2 \pmod 5$.
+2. The attacker sends $P = 5$. Since $5^3 = 125 = 1$, it has order $3$, and $5^{17} = 5^2 = 25$. The tries are $1, 5, 25$, so $k \equiv 2 \pmod 3$.
+3. The attacker sends $P = -1 = 30$, of order $2$. The answer is $(-1)^{17} = -1$, so $k \equiv 1 \pmod 2$.
+4. The **Chinese remainder theorem (CRT)** glues $k \equiv 1 \pmod 2$, $k \equiv 2 \pmod 3$, $k \equiv 2 \pmod 5$ into one residue mod $30$. The numbers that are $2$ modulo $15$ are $2$ and $17$, and only $17$ is odd. So $k = 17$.
+
+The attacker made $5 + 3 + 2 = 10$ guesses instead of up to $30$. For a large smooth order the gap is enormous.
 
 ::: lecture Lecture 10, 01:29:04
 
-The shape of the setting: the group order is not prime but a product $n_1 \cdot n_2$ (for $\mathbb Z_p^\times$ with $p > 3$ the order $p-1$ is even, hence not prime). Suppose a careless choice of generator $G$ gives a subgroup of order $n_1$, a bit smaller than the **cofactor** $n_2$. Say $n_2 = 5$. Bob, doing DH, raises Alice's message to his secret exponent $k$ (in elliptic-curve notation, computes $k \cdot P$). From the result the attacker learns $k \bmod 5$, by trying only 5 possibilities, so only one fifth of the candidates for $k$ remain (the teacher says "reduce the search space by 20%", 01:32:39; the teacher did not explain why this leaks, "this is written in the attack description"). If the cofactor is a product of several small primes, repeat for each, and the **Chinese remainder theorem** combines the congruences into $k \bmod n_2$. Because $k < n_1 < n_2$, that residue is $k$ itself (01:34:17 to 01:35:28).
+The shape of the setting: the group order is not prime but a product $n_1 \cdot n_2$. For $\mathbb Z_p^\times$ with $p > 3$ the order $p-1$ is even, hence not prime.
 
-The three steps: brute force $k$ modulo each small factor, combine with the CRT, realize that this already gives the whole $k$ (01:35:30). **Defense:** do not allow such a setup. Compute the order of the cyclic subgroup, check that the generator generates the whole group or check the cofactor, which must not be easy to factor and must not have small factors (01:36:02).
+Suppose a careless choice of generator $G$ gives a subgroup of order $n_1$, a bit smaller than the **cofactor** $n_2$. Say $n_2 = 5$. Bob, doing DH, raises Alice's message to his secret exponent $k$ (in elliptic-curve notation, computes $k \cdot P$). From the result the attacker learns $k \bmod 5$, by trying only 5 possibilities, so only one fifth of the candidates for $k$ remain. The teacher says <span class="lec" tabindex="0" data-t="Lecture 10, 01:32:39">"reduce the search space by 20%"</span>. The teacher did not explain why this leaks, <span class="lec" tabindex="0" data-t="Lecture 10, 01:32:49">"this is written in the attack description"</span>.
+
+If the cofactor is a product of several small primes, repeat for each, and the **Chinese remainder theorem** combines the congruences into $k \bmod n_2$. Because $k < n_1 < n_2$, that residue is $k$ itself (<span class="lec" tabindex="0" data-t="Lecture 10, 01:34:17">Lecture 10</span>).
+
+The three steps: <span class="lec" tabindex="0" data-t="Lecture 10, 01:35:30">brute force $k$ modulo each small factor, combine with the CRT, realize that this already gives the whole $k$</span>. **Defense:** <span class="lec" tabindex="0" data-t="Lecture 10, 01:36:02">do not allow such a setup</span>. Compute the order of the cyclic subgroup, check that the generator generates the whole group or check the cofactor, which must not be easy to factor and must not have small factors.
 
 :::
 
-**Why $k \cdot P$ leaks $k \bmod r$ (standard reason, not given in the lecture).** The attacker plays Alice and sends a point $P$ of small prime order $r$ instead of an honest message, where $r$ divides the cofactor; the honest generator lies in a different, large subgroup. Bob does not check that $P$ belongs to the right subgroup and computes $k \cdot P$. Since $rP = O$, $k \cdot P = (k \bmod r) \cdot P$ takes only $r$ values. The attacker tries $j \cdot P$ for $j = 0, \dots, r-1$, compares each with what the attacker sees of the shared secret (for example by checking a MAC or ciphertext made with the derived key), and the matching $j$ is $k \bmod r$. The teacher left this to the attack description (Lecture 10, 01:32:49).
+**Why $k \cdot P$ leaks $k \bmod r$ (standard reason, not given in the lecture).** The attacker plays Alice and sends a point $P$ of small prime order $r$ instead of an honest message, where $r$ divides the cofactor. The honest generator lies in a different, large subgroup. Bob does not check that $P$ belongs to the right subgroup and computes $k \cdot P$. Since $rP = O$, we have $k \cdot P = (k \bmod r) \cdot P$, which takes only $r$ values.
 
-This is the same idea as Pohlig–Hellman from the slide on choosing the group: a smooth order lets you solve the DL in each small prime-order piece and glue the answers with the CRT. The remedy there is the same: a large prime factor in the order. The curve-specific details (cofactor, invalid-curve attack) are on the [elliptic curves](/topics/11-elliptic-curves) page.
+The attacker tries $j \cdot P$ for $j = 0, \dots, r-1$ and compares each with what it sees of the shared secret (for example by checking a MAC or ciphertext made with the derived key). The matching $j$ is $k \bmod r$. The teacher left this to the attack description.
+
+This is the same idea as Pohlig–Hellman from the section on choosing the group: a smooth order lets you solve the DL in each small prime-order piece and glue the answers with the CRT. The remedy there is the same: a large prime factor in the order. The curve-specific details (cofactor, invalid-curve attack) are on the [elliptic curves](/topics/11-elliptic-curves) page.
 
 ## Pitfalls
 <span class="exam-tag must">Must know</span>
 
-- **Unauthenticated DH** is broken by an active man in the middle; always combine with signatures.
+A short list of what goes wrong, each with its fix.
+
+- **Unauthenticated DH** is broken by an active man in the middle. Always combine it with signatures.
 - **Base not a generator, or generating a small subgroup**: the key space and the DL search space shrink to $|\langle b\rangle|$.
 - **Smooth group order** (all prime factors small): Pohlig–Hellman and the small subgroup attack apply. The order needs at least one large prime factor.
 - **Group too small**: baby-step giant-step costs about $\sqrt{|G|}$.
 - **Weak groups are weak everywhere** (random self-reducibility): there is no "lucky" instance, so choose a good group.
-- **Do not design your own curve, generator or parameters**; use standard libraries (Lecture 10, 01:27:45).
+- **Do not design your own curve, generator or parameters.** Use standard libraries (<span class="lec" tabindex="0" data-t="Lecture 10, 01:27:45">Lecture 10</span>).
 
 ## Self-check
 
@@ -212,7 +382,7 @@ Large $|G|$ (brute force and baby-step giant-step, cost $\sqrt{|G|}$); efficient
 <details>
 <summary>6. Run DH with $p = 23$, $b = 5$, $\alpha = 6$, $\beta = 15$. What does the adversary $E$ in the MITM attack compute for Alice's side?</summary>
 
-Messages $8$ and $19$, shared key $2$. $E$ picks $\beta'$ and sends $5^{\beta'}$ to Alice; Alice's key is $(5^{\beta'})^6$, which $E$ computes as $8^{\beta'}$ using the intercepted $8 = 5^6$.
+Messages $8$ and $19$, shared key $2$. $E$ picks $\beta'$ and sends $5^{\beta'}$ to Alice. Alice's key is $(5^{\beta'})^6$, which $E$ computes as $8^{\beta'}$ using the intercepted $8 = 5^6$.
 
 </details>
 

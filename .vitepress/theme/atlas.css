@@ -115,3 +115,26 @@
 
 /* exam tags inside search excerpts get clipped under the result title */
 .VPLocalSearchBox .exam-tag { display: none; }
+
+/* ---------- lecture reference in prose: <span class="lec" tabindex="0" data-t="Lecture 2, 00:28:41">text</span>
+   the time shows on hover or focus (tap on phones); generated text stays out of search and link previews; print shows it in brackets ---------- */
+.vp-doc .lec {
+  position: relative; cursor: help; border-radius: 2px;
+  text-decoration: underline dotted var(--ga-idea); text-decoration-thickness: 0.09em; text-underline-offset: 0.22em;
+}
+.vp-doc .lec:focus-visible { outline: 2px solid var(--ga-idea); outline-offset: 1px; }
+.vp-doc .lec::after {
+  content: attr(data-t); position: absolute; left: 0; bottom: calc(100% + 0.3em); z-index: 20; white-space: nowrap;
+  padding: 0.15em 0.5em; border-radius: var(--ga-radius-sm);
+  font: 500 0.75rem/1.5 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--ga-idea);
+  pointer-events: none; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); /* screen-reader-only while hidden: no layout overflow on phones */
+}
+.vp-doc .lec:is(:hover, :focus)::after { width: max-content; height: auto; overflow: visible; clip-path: none; }
+@media print {
+  .vp-doc .lec { text-decoration: none; }
+  .vp-doc .lec::after { content: ' (' attr(data-t) ')'; position: static; width: auto; height: auto; clip-path: none; padding: 0; color: inherit; background: none; font-size: 0.8em; }
+}
+/* definitions in violet: the theme's red read like a warning next to the amber pitfalls */
+.vp-doc .ga-definition { --k: var(--ga-stmt); --k-bg: var(--ga-stmt-bg); --k-rule: var(--ga-stmt-rule); }
+/* long definition names ("PRG advantage and secure PRG (Definitions 3 and 4)") must wrap, or phones scroll sideways */
+.vp-doc .ga-box-src { white-space: normal; }

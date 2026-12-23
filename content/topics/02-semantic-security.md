@@ -9,106 +9,239 @@ description: Attack games, negligible functions, pseudorandom generators and sec
 
 **TL;DR**
 
-- **Semantic security** relaxes perfect secrecy: the same attack game, but only *efficient* adversaries, and an advantage up to a small $\varepsilon$ is allowed. It is "secure" if $\varepsilon$ is **negligible**.
-- A **PRG** $G : S \to R$ deterministically stretches a short random seed into a long keystream. It is secure if no efficient adversary can tell $G(s)$ from a truly random string (the **PRG attack game**).
-- A **stream cipher** XORs the message with the first $\mathrm{len}(m)$ bits of $G(k)$. If $G$ is $\varepsilon$-secure, the stream cipher is $2\varepsilon$-semantically secure (Theorem 1).
-- The theorem is proved by a **security reduction**: from a cipher adversary $B$ build a PRG adversary $A$ that uses $B$ as a black box. This is the pattern of the hardest exam task.
-- No PRG is proven secure. Real PRGs such as ChaCha are trusted because nobody has found an attack.
+- The one-time pad is perfectly secure, but its key is as long as the message. **Semantic security** is a weaker promise that needs a much shorter key: no *realistic* attacker can do noticeably better than guessing.
+- "Realistic" has two parts. The attacker must be **efficient** (it finishes in reasonable time), and its edge over guessing must be **negligible** (so tiny it never matters in practice).
+- A **pseudorandom generator (PRG)** stretches a short random seed into a long string that looks random to every efficient observer. It is secure if no efficient adversary can tell its output from truly random bits.
+- A **stream cipher** is a one-time pad whose pad comes from a PRG. If the PRG is secure, the cipher is semantically secure (Theorem 1). The proof is a **security reduction**: a cipher breaker is turned into a PRG breaker. This is the pattern of the hardest exam task.
+- No PRG is proven secure. Real ones such as ChaCha are trusted because nobody has found an attack.
 
 ::: exam
 
-- **The hardest exam task is a security reduction you have not necessarily seen.** The answer fits on one slide: draw how the reduction "box" looks, say how it is used, and analyze its probabilities. Practice on the reductions in the lectures and worksheets. This page contains the first one (Theorem 1). *(Lecture 2, 01:25:41–01:26:28)* The full recipe is on [Reductions cookbook](/exam/reductions).
-- The definitions have the same structure for every primitive: once you understand them for one, the rest follow. *(Lecture 2, 00:22:56)* Learn this game shape well, it returns for PRPs, CPA, MACs and signatures.
-- Be careful with how far a number is from the negligible threshold: the exponent works against intuition. *(Lecture 2, 00:30:25–00:31:16)*
-- **ChaCha internals are not to be memorized**: "not to learn anything here, not to memorize anything here". The quarter round is "definitely something that you should not" need to learn. One thing worth remembering: ChaCha uses only addition, rotation and XOR (ARX). *(Lecture 3, 00:13:08, 00:27:34, 00:28:38)*
-- Exam problems are simpler than the worksheets, but some ask you to think. *(Lecture 12, 01:41:16)*
+- **The hardest exam task is a security reduction you have not necessarily seen.** The answer fits on one slide: draw how the reduction "box" looks, say how it is used, and analyze its probabilities. <span class="lec" tabindex="0" data-t="Lecture 2, 01:25:41">Practice on the reductions in the lectures and worksheets.</span> This page contains the first one (Theorem 1). The full recipe is on [Reductions cookbook](/exam/reductions).
+- The definitions have the same structure for every primitive: once you understand them for one, the rest follow. <span class="lec" tabindex="0" data-t="Lecture 2, 00:22:56">Learn this game shape well</span>, it returns for PRPs, CPA, MACs and signatures.
+- Be careful with how far a number is from the negligible threshold: <span class="lec" tabindex="0" data-t="Lecture 2, 00:30:25">the exponent works against intuition.</span>
+- **ChaCha internals are not to be memorized**: <span class="lec" tabindex="0" data-t="Lecture 3, 00:13:08">"not to learn anything here, not to memorize anything here"</span>. The quarter round is "definitely something that you should not" need to learn. One thing worth remembering: ChaCha uses only addition, rotation and XOR (ARX).
+- <span class="lec" tabindex="0" data-t="Lecture 12, 01:42:54">Exam problems are simpler than the worksheets</span>, but some ask you to think.
 
 :::
 
 ## From perfect to semantic security
 <span class="exam-tag must">Must know</span>
 
-Recall the **perfect security attack game** from [perfect secrecy](/topics/01-perfect-secrecy): the adversary crafts two messages, the challenger encrypts one of them, and the adversary guesses which. A perfectly secure cipher (such as the one-time pad) leaves every adversary at exactly $\tfrac12$. The price is a key as long as the message (worksheet 2, assignment 1 shows $|\mathcal K| \ge |\mathcal M|$ is unavoidable).
+Perfect secrecy has a price. The key must be at least as long as the message (worksheet 2, assignment 1 shows $|\mathcal K| \ge |\mathcal M|$ is unavoidable). Here $\mathcal K$ is the set of keys and $\mathcal M$ the set of messages. A one-time pad for a 1 GB file needs a 1 GB key, and a key can only be used once.
 
-Semantic security keeps the game and relaxes two things:
+The idea is to give up a little security and get a short key in return. Semantic security keeps the attack game from [perfect secrecy](/topics/01-perfect-secrecy) and relaxes it in two ways.
 
-1. Only **efficient** adversaries count: algorithms that run in reasonable time. A computation of a million years is not an efficient adversary. The formal reading is *polynomial time in the security parameter* (the key length, for example).
-2. The adversary may win with probability slightly above $\tfrac12$.
+1. **Only efficient adversaries count.** An adversary is an algorithm that runs in reasonable time. A computation that takes a million years is not an efficient adversary. The formal reading is *polynomial time in the security parameter* (the key length, for example).
+2. **A tiny edge is allowed.** In the perfect game every adversary wins with probability exactly $\tfrac12$, which is a coin flip. Now it may win with probability slightly above $\tfrac12$.
 
-**Semantic security attack game.** The challenger samples a key $k \in \mathcal K$ and a bit $b \in \{0,1\}$ uniformly at random and reveals neither. The adversary (possibly randomized) crafts two messages $m_0, m_1$ of equal length. The challenger sends $c = E(k, m_b)$. The adversary analyzes $c$ and outputs a guess $g \in \{0,1\}$. It wins if $g = b$. (The slides call the secret bit $i$ in the text and $b$ in the picture; this page uses $b$.)
+### The game, and how to measure the edge
+
+Recall the game from the perfect secrecy page: the adversary crafts two messages, the challenger encrypts one of them, and the adversary guesses which. Nothing about the rules changes. Only the question changes: how much above $\tfrac12$ can the adversary get, and how much computing does it need?
+
+::: definition Semantic security attack game
+
+1. The challenger samples a key $k \in \mathcal K$ and a bit $b \in \{0,1\}$ uniformly at random. She reveals neither.
+2. The adversary (possibly randomized) crafts two messages $m_0, m_1$ of equal length and sends them.
+3. The challenger sends the ciphertext $c = E(k, m_b)$. Here $E$ is the encryption algorithm of the cipher.
+4. The adversary analyzes $c$ and outputs a guess $g \in \{0,1\}$. It **wins** if $g = b$.
+
+(The slides call the secret bit $i$ in the text and $b$ in the picture. This page uses $b$.)
+
+:::
 
 <GameStepper game="ss" />
 
-**Definition 1 (semantic advantage).**
+Winning probability alone is a poor measure, because blind guessing already wins half of the time. What counts is the *extra* beyond a guess. That extra is called the advantage.
+
+::: definition Semantic advantage (Definition 1)
+
 $$
-\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) = \Pr[A \text{ wins the semantic attack game against } \mathcal E] - \tfrac12 .
+\begin{aligned}
+\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) = {}&\Pr[A \text{ wins the semantic}\\
+&\quad \text{attack game against } \mathcal E] - \tfrac12 .
+\end{aligned}
 $$
 
-**Definition 2 (semantically secure cipher).** $\mathcal E$ is **$\varepsilon$-semantically secure** if every efficient adversary has $\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) \le \varepsilon$. It is **semantically secure** if it is $\varepsilon$-semantically secure for a negligible $\varepsilon$.
+:::
+
+For example, an adversary that wins 51 games out of 100 on average has advantage $0.01$. A pure guesser has advantage $0$. Perfect security means advantage exactly $0$ for every adversary.
+
+The edge we are willing to accept is a small number $\varepsilon$ (the Greek letter epsilon).
+
+::: definition Semantically secure cipher (Definition 2)
+
+A cipher $\mathcal E$ is **$\varepsilon$-semantically secure** if every efficient adversary $A$ has $\mathrm{Adv}_{\mathrm{Sem}}(\mathcal E, A) \le \varepsilon$.
+
+It is **semantically secure** if it is $\varepsilon$-semantically secure for a negligible $\varepsilon$. The next section says what negligible means.
+
+:::
+
+::: pitfall
+
+Without the word "negligible" the definition says nothing. A probability never exceeds 1, so every cipher is 1-semantically secure. The bound $\varepsilon$ only means something once it is required to be tiny.
+
+:::
 
 ::: lecture Lecture 2, 00:20:56
 
-Perfect security means advantage exactly zero. Semantic security allows "$\tfrac12$ plus some small advantage" (00:20:56, 00:23:40). The advantage is the extra probability the adversary gets beyond blind guessing, and that extra comes from extracting information from the ciphertext (00:25:39). With a free parameter $\varepsilon$ the definition alone says nothing: every cipher is 1-semantically secure, since no adversary wins with probability above 1 (00:26:06). That is why "negligible" is needed.
+Perfect security means advantage exactly zero. Semantic security allows <span class="lec" tabindex="0" data-t="Lecture 2, 00:23:40">"$\tfrac12$ plus some small advantage"</span>.
+
+The advantage is the extra probability the adversary gets beyond blind guessing. That extra comes from extracting information from the ciphertext.
+
+The teacher stresses that with a free parameter $\varepsilon$ the definition alone says nothing: <span class="lec" tabindex="0" data-t="Lecture 2, 00:26:06">every cipher is 1-semantically secure</span>, since no adversary wins with probability above 1. That is why "negligible" is needed.
 
 :::
 
 ## Negligible and efficient
 <span class="exam-tag must">Must know</span>
 
-The slides give two answers to "what is negligible?", a simplified one and a proper one.
+The definition above says "negligible $\varepsilon$" and "efficient adversary". Both words need a precise meaning. The slides give two answers for "negligible", a simple one and a proper one.
 
-- **Practical (scalar) view.** $\varepsilon$ is negligible if an event of that probability is never observed in practice, say $\varepsilon \le 2^{-128}$.
-- **Functional view.** Now $\varepsilon$ is a function of a security parameter $n$ (key length and so on). It is negligible if it decreases faster than the inverse of any polynomial:
-  $$
-  \forall \text{ polynomials } p\ \ \exists n_0\ \ \forall n \ge n_0 : \quad \varepsilon(n) < \frac{1}{p(n)} .
-  $$
+### The practical view
 
-The two notions fit together: efficient means polynomial time, negligible means below every inverse polynomial. An efficient adversary therefore cannot turn a negligible advantage into a large one by repeating the attack polynomially many times.
+A probability is negligible if an event with that probability never shows up in practice. The usual rule of thumb is $\varepsilon \le 2^{-128}$. That is about $3 \cdot 10^{-39}$: guessing a 128-bit key on the first try succeeds with that probability.
+
+This view treats $\varepsilon$ as one fixed number, for one fixed key length. It cannot say what happens when the key length grows.
+
+### The functional view
+
+Now $\varepsilon$ is a function of a **security parameter** $n$ (the key length, for example). The function is negligible if it shrinks faster than any inverse polynomial, like $\tfrac1{n^2}$ or $\tfrac1{n^{10}}$.
+
+::: definition Negligible function
+
+$\varepsilon(n)$ is **negligible** if
+
+$$
+\forall \text{ polynomials } p\ \ \exists n_0\ \ \forall n \ge n_0 : \quad \varepsilon(n) < \frac{1}{p(n)} .
+$$
+
+In words: pick any polynomial $p$. From some point $n_0$ on, $\varepsilon(n)$ stays below $1/p(n)$.
+
+:::
+
+Two examples. The function $2^{-n}$ is negligible, because $2^n$ eventually outgrows every polynomial. The function $1/n^2$ is not negligible. Take $p(n) = n^3$: then $1/n^2 < 1/n^3$ is false for every $n > 1$.
+
+### Why the two views fit together
+
+Efficient means polynomial time. Negligible means below every inverse polynomial. These are matched on purpose.
+
+Suppose an attack succeeds with negligible probability. An efficient adversary can repeat it only polynomially many times. A polynomial number of tries times a negligible chance per try is still negligible. So repeating the attack does not turn a negligible advantage into a large one.
+
+::: pitfall
+
+An *unbounded* adversary can repeat a negligible-probability attack astronomically often and push its success probability towards 1. That is exactly why the definition only talks about efficient adversaries.
+
+:::
 
 ::: lecture Lecture 2, 00:28:41
 
-Is $2^{-56}$ negligible? The class voted no: it is the number of DES keys, and DES was brute-forced on real hardware (00:28:41–00:29:51). The comparison is with any envisioned hardware (00:30:14). Exponents mislead: a number whose exponent lies midway between two others is, as a number, far closer to the smaller one, so one has to be careful how far from the threshold a value is (00:30:25–00:31:16). $2^{-128}$ counts as negligible because AES with 128-bit keys is used routinely, and each +1 in the exponent doubles the work (00:31:23–00:31:55). Why the two definitions fit: an unbounded adversary could repeat a negligible-probability attack astronomically often and push its success towards 1, a polynomially bounded one cannot (00:34:46–00:35:13).
+Is $2^{-56}$ negligible? The teacher asked the class, and <span class="lec" tabindex="0" data-t="Lecture 2, 00:28:41">the class voted no</span>. $2^{56}$ is the number of DES keys, and DES was brute-forced on real hardware. The comparison is always with any envisioned hardware.
+
+Exponents mislead. As an example (the numbers are this page's, not the teacher's), the exponent $-92$ lies exactly midway between $-56$ and $-128$. But the number $2^{-92}$ is far closer to $2^{-128}$ than to $2^{-56}$. The teacher's lesson: <span class="lec" tabindex="0" data-t="Lecture 2, 00:30:25">be careful how far from the threshold a value is.</span>
+
+$2^{-128}$ counts as negligible because <span class="lec" tabindex="0" data-t="Lecture 2, 00:31:23">AES with 128-bit keys is used routinely</span>. Each +1 in the exponent doubles the work.
+
+Why the two definitions fit: <span class="lec" tabindex="0" data-t="Lecture 2, 00:34:46">an unbounded adversary could repeat a negligible-probability attack astronomically often and push its success towards 1</span>. A polynomially bounded one cannot.
 
 :::
 
 ## Pseudorandom generators
 <span class="exam-tag must">Must know</span>
 
-Motivation: the one-time pad needs a key as long as the message. The idea is to transport only a short key and **expand it deterministically** into a long one. The expansion must not lose the randomness of the seed: its output has to look like a truly random long string. A deterministic expansion cannot add entropy, so the output cannot be random, only *indistinguishable* from random by efficient adversaries. The tools doing this are pseudorandom generators.
+The problem is the same as before: the one-time pad needs a key as long as the message, and Alice and Bob must somehow share that key. The idea is to share only a short key and **expand it deterministically** into a long one. Two parties who share a short seed can then both compute the same long pad.
 
-**Definition (PRG).** A PRG is a function $G : S \to R$ between finite sets, the **seed space** and the **output space**. On this page $S = \{0,1\}^\ell$ and $R = \{0,1\}^L$ with $\ell \ll L$. Outputs are called **keystreams**.
+The expanded string must look like a truly random long string. A tiny example shows why this cannot be fully true. Let the seed have 2 bits and the output 4 bits. There are only 4 seeds, so at most 4 different outputs. But there are 16 strings of 4 bits. Most strings never appear as outputs, so the output is not random. What we can hope for is that an efficient adversary cannot tell the difference.
 
-Ordinary programming-language generators (`rand()`) are not enough: cryptography needs generators whose non-randomness is hard to exploit by efficient adversaries.
+That is the whole idea of a PRG: output that is **indistinguishable** from random by efficient adversaries, even though it is generated from a short random seed.
+
+::: definition PRG
+
+A **pseudorandom generator (PRG)** is a function $G : S \to R$ between finite sets, the **seed space** $S$ and the **output space** $R$.
+
+On this page $S = \{0,1\}^\ell$ and $R = \{0,1\}^L$ with $\ell \ll L$. Here $\{0,1\}^\ell$ means all bit strings of length $\ell$. Outputs are called **keystreams**.
+
+:::
+
+::: pitfall
+
+Ordinary programming-language generators (`rand()`) are not enough. Cryptography needs generators whose non-randomness is hard to exploit by efficient adversaries, and `rand()` was never designed for that.
+
+:::
 
 ::: lecture Lecture 2, 00:40:14
 
-Key transfer is the problem: Alice and Bob would need to exchange a key as long as the message. The first, naive idea is to compress the key, but a uniformly random string has maximal entropy and cannot be compressed (00:39:20–00:40:01). Nothing needs to be "decompressed" though: both parties can exchange a short random key and apply a deterministic *expansion* (00:40:14–00:40:54). The expansion must keep the entropy up to that of the long string, which is the tricky part and what a PRG achieves (00:41:28–00:42:56). OS randomness (for example from hardware noise) is a source of random seeds, not an expander.
+Key transfer is the problem: Alice and Bob would need to exchange a key as long as the message.
+
+The first, naive idea is to compress the key. But <span class="lec" tabindex="0" data-t="Lecture 2, 00:39:20">a uniformly random string has maximal entropy and cannot be compressed</span>.
+
+Nothing needs to be "decompressed" though. Both parties can exchange a short random key and apply a deterministic *expansion*. The expansion must keep the entropy up to that of the long string, which is <span class="lec" tabindex="0" data-t="Lecture 2, 00:41:28">the tricky part and what a PRG achieves</span>.
+
+OS randomness (for example from hardware noise) is a source of random seeds, not an expander.
 
 :::
 
 ### The PRG attack game
 
-Let $G : S \to R$ be a PRG. A **PRG adversary** is a probabilistic algorithm that receives $r \in R$ and outputs $\mathit{rand}$ or $\mathit{fake}$.
+"Looks random" needs a precise test, and the test is an attack game again. A **PRG adversary** is a probabilistic algorithm. It is shown one string $r \in R$ and must say where it came from: truly random ($\mathit{rand}$) or produced by the generator ($\mathit{fake}$).
 
-1. The challenger samples $i \in \{\mathit{rand}, \mathit{fake}\}$ uniformly. If $i = \mathit{rand}$ she samples $r \in R$ uniformly. If $i = \mathit{fake}$ she samples a seed $s \in S$ uniformly and sets $r = G(s)$. She sends $r$.
-2. The adversary analyzes $r$ and outputs a guess $g \in \{\mathit{rand}, \mathit{fake}\}$. It wins if $g = i$.
+::: definition PRG attack game
+
+Let $G : S \to R$ be a PRG.
+
+1. The challenger samples $i \in \{\mathit{rand}, \mathit{fake}\}$ uniformly.
+   - If $i = \mathit{rand}$, she samples $r \in R$ uniformly.
+   - If $i = \mathit{fake}$, she samples a seed $s \in S$ uniformly and sets $r = G(s)$.
+
+   She sends $r$.
+2. The adversary analyzes $r$ and outputs a guess $g \in \{\mathit{rand}, \mathit{fake}\}$. It **wins** if $g = i$.
+
+:::
 
 <GameStepper game="prg" />
 
-**Definition 3 (PRG advantage).**
+The advantage is defined as before: the extra winning probability over blind guessing.
+
+::: definition PRG advantage and secure PRG (Definitions 3 and 4)
+
 $$
 \mathrm{Adv}_{\mathrm{PRG}}(G, A) = \Pr[A \text{ wins the PRG attack game against } G] - \tfrac12 .
 $$
 
-**Definition 4 (secure PRG).** $G$ is **$\varepsilon$-secure** if every efficient PRG adversary has $\mathrm{Adv}_{\mathrm{PRG}}(G, A) \le \varepsilon$. It is **secure** if $\varepsilon$ is negligible.
+$G$ is **$\varepsilon$-secure** if every efficient PRG adversary has $\mathrm{Adv}_{\mathrm{PRG}}(G, A) \le \varepsilon$. It is **secure** if $\varepsilon$ is negligible.
+
+:::
 
 ### An insecure PRG
 
-Take $G(s) = s \,\|\, s$ for a 128-bit seed $s$ (the teacher's example, copying the seed). The adversary checks whether the first 128 bits of $r$ equal the next 128 bits: if yes it answers $\mathit{fake}$, otherwise $\mathit{rand}$.
+The easiest way to see what the game means is to break a generator. Take the generator that just copies its seed: $G(s) = s \,\|\, s$. The symbol $\|$ means concatenation (writing two strings one after the other).
+
+#### Tiny version
+
+Let the seed have 2 bits, so the output has 4 bits. The four possible seeds give these outputs:
+
+| seed $s$ | $G(s) = s \,\Vert\, s$ |
+|---|---|
+| $00$ | $0000$ |
+| $01$ | $0101$ |
+| $10$ | $1010$ |
+| $11$ | $1111$ |
+
+The adversary checks whether the first half of $r$ equals the second half. If yes it answers $\mathit{fake}$, otherwise $\mathit{rand}$.
+
+- In the fake world every output has equal halves, so the adversary is always right.
+- In the random world $r$ is one of 16 strings. Exactly 4 of them have equal halves (the table above). The adversary is wrong with probability $\tfrac4{16} = \tfrac14$ and right with probability $\tfrac34$.
+- Each world has probability $\tfrac12$, so $\Pr[A \text{ wins}] = \tfrac12 \cdot 1 + \tfrac12 \cdot \tfrac34 = \tfrac78$. The advantage is $\tfrac78 - \tfrac12 = \tfrac38$.
+
+#### The real size
+
+Now the teacher's example: a 128-bit seed $s$ (copying the seed). The adversary checks whether the first 128 bits of $r$ equal the next 128 bits.
 
 - If $i = \mathit{fake}$, the halves are always equal, so $A$ wins with probability 1.
-- If $i = \mathit{rand}$, $A$ errs only if the random string happens to have equal halves: probability $2^{-128}$. So it wins with probability $1 - 2^{-128}$.
-- By the law of total probability, $\Pr[A \text{ wins}] = \tfrac12 \cdot 1 + \tfrac12(1 - 2^{-128})$, an advantage of $\tfrac12 - 2^{-129}$, nearly the maximum possible.
+- If $i = \mathit{rand}$, $A$ errs only if the random string happens to have equal halves. That has probability $2^{-128}$. So it wins with probability $1 - 2^{-128}$.
+- By the law of total probability, $\Pr[A \text{ wins}] = \tfrac12 \cdot 1 + \tfrac12(1 - 2^{-128})$. The advantage is $\tfrac12 - 2^{-129}$, nearly the maximum possible.
+
+The tiny version has the same shape: $\tfrac38 = \tfrac12 - 2^{-3}$, which is $\tfrac12 - 2^{-(\ell+1)}$ for $\ell = 2$.
 
 <GameStepper game="prg-copy" />
 
@@ -116,77 +249,175 @@ The stepper above shows who sends what. To see the numbers, play the game thousa
 
 <AdvantageLab />
 
-The pattern for every "this PRG is insecure" proof: describe the distinguisher, compute $\Pr[\text{wins} \mid \mathit{fake}]$ and $\Pr[\text{wins} \mid \mathit{rand}]$, combine with the law of total probability (each world has probability $\tfrac12$), and show the advantage is not negligible. Worksheet 2, assignment 2, does this twice (see the self-check).
+::: definition The recipe for "this PRG is insecure"
+
+1. Describe the distinguisher (what it checks, and what it answers).
+2. Compute $\Pr[\text{wins} \mid \mathit{fake}]$ and $\Pr[\text{wins} \mid \mathit{rand}]$.
+3. Combine them with the law of total probability. Each world has probability $\tfrac12$.
+4. Show the advantage is not negligible.
+
+:::
+
+Worksheet 2, assignment 2, does this twice (see the self-check).
 
 ::: lecture Lecture 2, 00:56:29
 
-On the board the teacher first sketches the adversary (compare the two halves of $r$, guess fake if they match), then computes the probability: the fake case is "100% success rate" (00:59:13–00:59:17), and in the random case the adversary errs only if the random string has the matching structure. The first 128 bits are free, the next 128 are then fixed, so each of those bits matches with probability $\tfrac12$, giving $2^{-128}$ (01:01:56–01:02:29). The transcript of the final sum is garbled, but the conclusion, an advantage close to $\tfrac12$, is clear.
+On the board the teacher first sketches the adversary: compare the two halves of $r$, guess fake if they match.
+
+Then comes the probability. The fake case is <span class="lec" tabindex="0" data-t="Lecture 2, 00:59:13">"100% success rate"</span>. In the random case the adversary errs only if the random string has the matching structure. The first 128 bits are free, the next 128 are then fixed, so each of those bits matches with probability $\tfrac12$, giving <span class="lec" tabindex="0" data-t="Lecture 2, 01:01:56">$2^{-128}$</span>.
+
+The transcript of the final sum is garbled, but the conclusion, an advantage close to $\tfrac12$, is clear.
 
 :::
 
 ## Stream ciphers
 <span class="exam-tag must">Must know</span>
 
-**Definition 5 (stream cipher).** Let $G : \{0,1\}^\ell \to \{0,1\}^L$ be a PRG, and write $x[..i]$ for the first $i$ bits of $x$. The stream cipher $\mathcal E_G = (E_G, D_G)$ over $(\{0,1\}^\ell, \{0,1\}^{\le L}, \{0,1\}^{\le L})$ is
+We now have a long pseudorandom string from a short seed. The natural use is as the pad of a one-time pad. That is exactly a stream cipher.
+
+The idea: the key of the cipher is the seed of the PRG. To encrypt a message $m$, expand the key, cut the keystream to the length of $m$, and XOR. The symbol $\oplus$ is bitwise XOR.
+
+Example with a 2-bit key and a 4-bit PRG, say $G(10) = 1010$. Encrypt $m = 0110$:
+
+$$
+c = m \oplus G(k) = 0110 \oplus 1010 = 1100 .
+$$
+
+Decrypt with the same key: $1100 \oplus 1010 = 0110$. A shorter message uses only a prefix of the keystream. For $m = 011$ the pad is the first 3 bits, $101$, so $c = 011 \oplus 101 = 110$.
+
+::: definition Stream cipher (Definition 5)
+
+Let $G : \{0,1\}^\ell \to \{0,1\}^L$ be a PRG, and write $x[..i]$ for the first $i$ bits of $x$. The **stream cipher** $\mathcal E_G = (E_G, D_G)$ over $(\{0,1\}^\ell, \{0,1\}^{\le L}, \{0,1\}^{\le L})$ is
 
 $$
 E_G(k, m) = m \oplus G(k)[..\mathrm{len}(m)], \qquad D_G(k, c) = c \oplus G(k)[..\mathrm{len}(c)] .
 $$
 
-It is a one-time pad whose key is the first $\mathrm{len}(m)$ bits of $G(k)$: the key of the cipher is the seed of the PRG, and only a prefix of the keystream is used.
+Here $\mathrm{len}(m)$ is the length of $m$ in bits, and $\{0,1\}^{\le L}$ means bit strings of any length up to $L$.
 
-Because it is a one-time pad in disguise, it keeps the pad's limits, even with a secure $G$:
+:::
 
-- **Malleable.** Flipping a bit of $c$ flips the same bit of the plaintext, so it must be combined with an authentication mechanism (see [MACs](/topics/06-macs)).
-- **Insecure under key reuse** (the "two-time pad"). In practice, reuse is mitigated with nonces.
+It is a one-time pad whose key is the first $\mathrm{len}(m)$ bits of $G(k)$. The key of the cipher is the seed of the PRG, and only a prefix of the keystream is used.
+
+Because it is a one-time pad in disguise, it keeps the pad's limits, even with a secure $G$.
+
+::: pitfall
+
+- **Malleable.** Flipping a bit of $c$ flips the same bit of the plaintext. In the example, changing $c = 1100$ to $0100$ makes the receiver read $0100 \oplus 1010 = 1110$, the message with its first bit flipped. A stream cipher must be combined with an authentication mechanism (see [MACs](/topics/06-macs)).
+- **Insecure under key reuse** (the "two-time pad"). Two ciphertexts under the same key reveal $m \oplus m'$. In practice, reuse is mitigated with nonces.
+
+:::
 
 ::: lecture Lecture 2, 01:07:55
 
-"One key can be used at most for a single message" (01:08:20). The semantic security game involves exactly one encryption, so there is no key reuse in the model so far (01:08:33–01:08:51). Nonce-based encryption comes in a later lecture; it is the subject of [modes of operation](/topics/04-modes-of-operation).
+<span class="lec" tabindex="0" data-t="Lecture 2, 01:08:20">"One key can be used at most for a single message"</span>.
+
+The semantic security game involves exactly one encryption, so there is no key reuse in the model so far. Nonce-based encryption comes in a later lecture. It is the subject of [modes of operation](/topics/04-modes-of-operation).
 
 :::
 
 ## Theorem 1 and the security reduction
 <span class="exam-tag must">Must know</span>
 
-**Theorem 1.** Let $G : S \to R$ be an $\varepsilon$-secure PRG. Then the stream cipher $\mathcal E_G$ is $2\varepsilon$-semantically secure.
+The question: if the PRG is secure, is the stream cipher secure? The answer is yes, and the proof technique matters more than the result.
 
-If $\varepsilon$ is negligible, so is $2\varepsilon$, so a secure PRG gives a semantically secure stream cipher. The teacher calls this the "security transfer" theorem (01:09:18–01:09:59): the security of the construction *hinges on* the security of its component.
+::: definition Theorem 1
 
-**The proof is a security reduction, by contraposition.** Instead of showing "secure PRG $\Rightarrow$ secure cipher" directly, show "cipher is insecure $\Rightarrow$ PRG is insecure". The assumption on the left-hand side gives us something to use: if the cipher is insecure there *exists* a good cipher adversary $B$. We do not know how $B$ works, it is a **black box**. We build a PRG adversary $A$ that runs $B$ inside itself.
-
-::: lecture Lecture 2, 01:13:57
-
-The teacher draws $B$ as a box labeled "cipher adversary" next to the new adversary $A$ and calls it "some sort of black box that we don't know how it works, we just know it exists" (01:13:57). $A$ plays the role of **challenger** towards $B$ in the cipher game (01:15:30). $A$ is specifically good at attacking stream ciphers whose keystream comes from a PRG (01:16:04), and it does not attack the PRG by its own means, only through $B$ (01:17:37).
+Let $G : S \to R$ be an $\varepsilon$-secure PRG. Then the stream cipher $\mathcal E_G$ is $2\varepsilon$-semantically secure.
 
 :::
 
-**The adversary $A$** receives $r \in R$ from the PRG challenger (which world, $\mathit{rand}$ or $\mathit{fake}$, it does not know). Then:
+If $\varepsilon$ is negligible, so is $2\varepsilon$. So a secure PRG gives a semantically secure stream cipher. The teacher calls this the <span class="lec" tabindex="0" data-t="Lecture 2, 01:09:18">"security transfer"</span> theorem: the security of the construction *hinges on* the security of its component.
+
+### The idea of a reduction
+
+We cannot show directly that no adversary breaks the cipher. We argue by contraposition: show that **if someone could break the cipher, someone could break the PRG**. The PRG is assumed secure, so nobody can break it, so nobody can break the cipher.
+
+In steps:
+
+- Assume the cipher is insecure. Then there *exists* a good cipher adversary $B$.
+- We do not know how $B$ works. It is a **black box**: we only know it exists and what it does (it wins the cipher game with some advantage).
+- We build a PRG adversary $A$ that runs $B$ inside itself.
+
+The adversary $A$ plays the role of the **challenger** towards $B$. $B$ believes it is playing the cipher game. In truth $A$ is using $B$'s answer to decide its own answer in the PRG game.
+
+::: lecture Lecture 2, 01:13:57
+
+The teacher draws $B$ as a box labeled "cipher adversary" next to the new adversary $A$. $B$ is <span class="lec" tabindex="0" data-t="Lecture 2, 01:13:57">"some sort of black box that we don't know how it works, we just know it exists"</span>.
+
+$A$ plays the role of **challenger** towards $B$ in the cipher game. $A$ is specifically good at attacking stream ciphers whose keystream comes from a PRG, and it does not attack the PRG by its own means, only through $B$.
+
+:::
+
+### The adversary *A*
+
+$A$ receives a string $r \in R$ from the PRG challenger. It does not know which world it is in ($\mathit{rand}$ or $\mathit{fake}$).
+
+::: definition The reduction A
 
 1. Ask $B$ for its two messages $m_0, m_1 \in \mathcal M$ of equal length $j$.
 2. Sample a bit $b \in \{0,1\}$ and compute $c = r[..j] \oplus m_b$.
 3. Give $c$ to $B$ and read its guess $g$.
 4. If $g = b$ ($B$ guessed correctly), output $\mathit{fake}$. Otherwise output $\mathit{rand}$.
 
-**The probabilities.** Write $\delta$ for the advantage of $B$ against $\mathcal E_G$, so $B$ wins its game with probability $\tfrac12 + \delta$.
+:::
 
-- **World $\mathit{fake}$** ($r = G(s)$ for a random seed). Then $c = m_b \oplus G(s)[..j]$ is exactly an encryption under $\mathcal E_G$, so $A$ simulates the real cipher game perfectly. $B$ guesses correctly with probability $\tfrac12 + \delta$, and in that case $A$ says $\mathit{fake}$, which is right. So $\Pr[A \text{ wins} \mid \mathit{fake}] = \tfrac12 + \delta$.
-- **World $\mathit{rand}$** ($r$ uniform). Then $r[..j]$ is a uniform pad, so $c$ is a one-time pad encryption. The one-time pad is perfectly secure, so no adversary, $B$ included, guesses $b$ with probability above $\tfrac12$. $A$ says $\mathit{rand}$ exactly when $B$ is wrong, so $\Pr[A \text{ wins} \mid \mathit{rand}] = \tfrac12$.
-- **Total.** $\Pr[A \text{ wins}] = \tfrac12 \cdot \tfrac12 + \tfrac12 \cdot (\tfrac12 + \delta) = \tfrac12 + \tfrac{\delta}{2}$. So $\mathrm{Adv}_{\mathrm{PRG}}(G, A) = \delta/2$.
+Why this is sensible. If $r$ really came from the generator, $c$ is a genuine stream cipher ciphertext, so $B$ should succeed more often than not. If $r$ is truly random, $c$ is a one-time pad ciphertext, so $B$ is reduced to guessing. $A$ turns "$B$ succeeds" into "this looks fake".
 
-If $G$ is $\varepsilon$-secure, then $\delta/2 \le \varepsilon$, that is $\delta \le 2\varepsilon$. This is the factor 2 in the theorem: the reduction loses a factor of 2 because the pad in the random world gives no information, but only half of the time $A$ gets to profit from $B$. $A$ is efficient whenever $B$ is, since it only adds sampling a bit and one XOR.
+### The probabilities
 
-**Slide error.** The proof text on the Theorem 1 slide has the two advantages swapped: it says $B$ has advantage $\varepsilon$ and $A$ gets $2\varepsilon$. That cannot prove the theorem. The statement above is the correct one, and it is what the teacher computes on the board: $B$ with advantage $\delta$ gives $A$ advantage $\delta/2$, hence $\delta \le 2\varepsilon$.
+Write $\delta$ for the advantage of $B$ against $\mathcal E_G$, so $B$ wins its game with probability $\tfrac12 + \delta$. The two worlds have probability $\tfrac12$ each.
+
+**World $\mathit{fake}$** ($r = G(s)$ for a random seed).
+
+- $c = m_b \oplus G(s)[..j]$ is exactly an encryption under $\mathcal E_G$. So $A$ simulates the real cipher game perfectly.
+- $B$ guesses correctly with probability $\tfrac12 + \delta$. In that case $A$ says $\mathit{fake}$, which is right.
+- So $\Pr[A \text{ wins} \mid \mathit{fake}] = \tfrac12 + \delta$.
+
+**World $\mathit{rand}$** ($r$ uniform).
+
+- $r[..j]$ is a uniform pad, so $c$ is a one-time pad encryption. The one-time pad is perfectly secure, so no adversary, $B$ included, guesses $b$ with probability above $\tfrac12$.
+- $A$ says $\mathit{rand}$ exactly when $B$ is wrong, so $\Pr[A \text{ wins} \mid \mathit{rand}] = \tfrac12$.
+
+**Total.** $\Pr[A \text{ wins}] = \tfrac12 \cdot \tfrac12 + \tfrac12 \cdot (\tfrac12 + \delta) = \tfrac12 + \tfrac{\delta}{2}$. So $\mathrm{Adv}_{\mathrm{PRG}}(G, A) = \delta/2$.
+
+#### A numeric check
+
+Let $B$ have advantage $\delta = 0.2$, so $B$ wins with probability $0.7$.
+
+- Fake world: $A$ wins with probability $0.7$.
+- Random world: $A$ wins with probability $0.5$.
+- Total: $\tfrac12 \cdot 0.7 + \tfrac12 \cdot 0.5 = 0.6$, an advantage of $0.1 = \delta/2$.
+
+If $G$ is $\varepsilon$-secure with $\varepsilon = 0.1$, then no efficient adversary has advantage above $0.1$. So $\delta/2 \le 0.1$, that is $\delta \le 0.2 = 2\varepsilon$.
+
+#### Where the factor 2 comes from
+
+In general: $G$ is $\varepsilon$-secure, so $\delta/2 \le \varepsilon$, that is $\delta \le 2\varepsilon$. The loss of a factor 2 has a simple cause. $A$ only profits from $B$ in the fake world, and that world is chosen half of the time. In the random world $B$ learns nothing, so that half of the games contributes no advantage.
+
+$A$ is efficient whenever $B$ is, since it only adds sampling a bit and one XOR.
+
+::: pitfall
+
+**Slide error.** The proof text on the Theorem 1 slide has the two advantages swapped. It says $B$ has advantage $\varepsilon$ and $A$ gets $2\varepsilon$. That cannot prove the theorem.
+
+The statement above is the correct one, and it is what the teacher computes on the board: $B$ with advantage $\delta$ gives $A$ advantage $\delta/2$, hence $\delta \le 2\varepsilon$.
+
+:::
 
 ::: lecture Lecture 2, 01:24:31
 
-On the board the teacher computes $\tfrac12 \cdot \tfrac12 + \tfrac12 \cdot (\tfrac12 + \varepsilon) = \tfrac12 + \tfrac{\varepsilon}{2}$ (01:24:18–01:24:31) and concludes that the adversary built "has advantage $\varepsilon/2$" (01:24:42–01:24:53), consistent with "just half the advantage" announced earlier (01:11:31). The slide text has the constants swapped (see the slide error above); the board version is the one that proves $2\varepsilon$. The intuition for the two worlds: with a random $r$ the cipher is a one-time pad (01:20:06–01:20:12), with a fake $r$ it is exactly the cipher game (01:19:35–01:19:46).
+On the board the teacher computes <span class="lec" tabindex="0" data-t="Lecture 2, 01:24:18">$\tfrac12 \cdot \tfrac12 + \tfrac12 \cdot (\tfrac12 + \varepsilon) = \tfrac12 + \tfrac{\varepsilon}{2}$</span> (the board uses $\varepsilon$ for what this page calls $\delta$). The adversary built <span class="lec" tabindex="0" data-t="Lecture 2, 01:24:42">"has advantage $\varepsilon/2$"</span>, consistent with <span class="lec" tabindex="0" data-t="Lecture 2, 01:11:31">"just half the advantage"</span> announced earlier.
+
+The slide text has the constants swapped (see the slide error above). The board version is the one that proves $2\varepsilon$.
+
+The intuition for the two worlds: with a random $r$ the cipher is <span class="lec" tabindex="0" data-t="Lecture 2, 01:20:06">a one-time pad</span>, with a fake $r$ it is <span class="lec" tabindex="0" data-t="Lecture 2, 01:19:35">exactly the cipher game</span>.
 
 :::
 
 ### What to write in the exam
 
-The teacher's description of the expected answer: "how the box looks, how it is used, and analyze the probabilities of it" (01:26:09). Applied to Theorem 1:
+The teacher's description of the expected answer: <span class="lec" tabindex="0" data-t="Lecture 2, 01:26:09">"how the box looks, how it is used, and analyze the probabilities of it"</span>. Applied to Theorem 1:
 
 | Part | Theorem 1 |
 |---|---|
@@ -202,27 +433,35 @@ The full step-by-step recipe, with more examples, is on [Reductions cookbook](/e
 ## Do secure PRGs exist?
 <span class="exam-tag idea">Know the idea</span>
 
-- It is **not known** whether secure PRGs exist, and no PRG has been proven secure. A proof of existence would imply $\mathrm{P} \ne \mathrm{NP}$, a major open problem. (The teacher says "probably" about this implication, 01:28:32.)
-- "Conditionally secure" PRGs exist, whose security rests on the hardness of a problem such as integer factoring. They are too slow for practice, since integer arithmetic is far heavier than the lightweight constructions that make symmetric cryptography attractive (01:29:44–01:29:56).
-- In practice one uses PRGs considered secure because no efficient attack with non-negligible advantage is known, typically *iterative* (round) constructions such as Salsa20 (Bernstein, 2005) and ChaCha (Bernstein, 2008).
+Everything above assumed a secure PRG. Does one exist? Nobody knows.
+
+- It is **not known** whether secure PRGs exist, and no PRG has been proven secure. A proof of existence would imply $\mathrm{P} \ne \mathrm{NP}$, a major open problem. (The teacher says <span class="lec" tabindex="0" data-t="Lecture 2, 01:28:32">"probably"</span> about this implication.)
+- "Conditionally secure" PRGs exist, whose security rests on the hardness of a problem such as integer factoring. They are too slow for practice, since <span class="lec" tabindex="0" data-t="Lecture 2, 01:29:44">integer arithmetic is far heavier</span> than the lightweight constructions that make symmetric cryptography attractive.
+- In practice one uses PRGs considered secure because no efficient attack with non-negligible advantage is known. They are typically *iterative* (round) constructions such as Salsa20 (Bernstein, 2005) and ChaCha (Bernstein, 2008).
 
 ::: lecture Lecture 2, 01:32:43
 
-None of the ciphers used in practice is mathematically proven secure (01:32:43). Games still earn their keep: they state exactly what is expected from a construction and what is not (01:33:11–01:33:23), they make weaknesses easy to formalize (the broken PRG above, 01:33:23–01:33:40), and they let one prove that a composition is secure if its building blocks are. For the basic blocks (PRGs, block ciphers) security cannot be proved, but the proofs about compositions can (01:34:05–01:34:35).
+None of the ciphers used in practice is mathematically proven secure. Games still earn their keep:
+
+- they state exactly what is expected from a construction and what is not,
+- they make weaknesses easy to formalize (the broken PRG above),
+- they let one prove that a composition is secure if its building blocks are.
+
+For the basic blocks (PRGs, block ciphers) security cannot be proved, but <span class="lec" tabindex="0" data-t="Lecture 2, 01:34:05">the proofs about compositions can</span>.
 
 :::
 
 ## ChaCha, a peek
 <span class="exam-tag skip">Don't memorize</span>
 
-The teacher shows ChaCha only "to get a peek into how it operates under the hood", not for learning by heart. Facts worth knowing:
+ChaCha is a real, widely used PRG. The teacher shows it only "to get a peek into how it operates under the hood", not for learning by heart. Facts worth knowing:
 
 - ChaCha maps a 256-bit seed (plus a 64-bit nonce, taken as zero for now) to a keystream of $2^{64}$ blocks of 512 bits, $b_0 \| b_1 \| \cdots \| b_{2^{64}-1}$. Block $b_i = B_{\mathrm{CH}}(i, s, n)$ depends only on the index, seed and nonce, so blocks can be computed in parallel.
 - The block function pads $(\text{constants}, s, i, n)$ into a $4 \times 4$ matrix of 32-bit words, applies a permutation made of 20 rounds of the *quarter round* (columns, then diagonals), and **adds the input back** word-wise (mod $2^{32}$).
-- The permutation is invertible and key-independent, and its input contains the key. The final addition is crucial: without it, anyone holding the output block could invert the permutation and read off the key. With it, recovering the permutation output needs the input, which is what is unknown ("some sort of circularity"). *(Lecture 3, 00:10:28–00:12:39)*
-- ChaCha is an **ARX** cipher: only addition, rotation and XOR (Lecture 3, 00:28:38). The best public cryptanalysis breaks 8 of the 20 rounds, which is the security margin (Lecture 3, 00:31:22–00:31:48). ChaCha is typically faster than AES on hardware without AES acceleration, and ChaCha20-Poly1305 adds authentication.
+- The permutation is invertible and key-independent, and its input contains the key. The final addition is crucial: without it, anyone holding the output block could invert the permutation and read off the key. With it, recovering the permutation output needs the input, which is what is unknown (<span class="lec" tabindex="0" data-t="Lecture 3, 00:10:28">"some sort of circularity"</span>).
+- ChaCha is an **ARX** cipher: only addition, rotation and XOR. The best public cryptanalysis breaks 8 of the 20 rounds, which is <span class="lec" tabindex="0" data-t="Lecture 3, 00:31:22">the security margin</span>. ChaCha is typically faster than AES on hardware without AES acceleration, and ChaCha20-Poly1305 adds authentication.
 
-The teacher describes the nonce as a "message variable extension of the key", an intuition only (Lecture 3, 00:03:30). Nonces are treated in the nonce-based lectures.
+The teacher describes the nonce as a <span class="lec" tabindex="0" data-t="Lecture 3, 00:03:30">"message variable extension of the key"</span>, an intuition only. Nonces are treated in the nonce-based lectures.
 
 ## Self-check
 
